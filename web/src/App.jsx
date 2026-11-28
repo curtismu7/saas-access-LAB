@@ -16,6 +16,7 @@ import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import { workspaceId } from "./workspace.js";
 
 export const TABS = [
@@ -27,9 +28,13 @@ export const TABS = [
   { id: "diagram", label: "Diagram" },
   { id: "talk", label: "Talk track" },
 ];
-// The banner is never blank and never claims one mode before it knows: until the story answers it says both, honestly.
-const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02). Nothing here calls a real platform, chat tool, gateway or tenant.";
-export const BANNER_UNKNOWN = `SIMULATED, MOCK or LIVE mode (loopback only, no outbound network). ${TAIL}`;
+// Real-or-mock modal (shared mode-modal): it replaces the long simulation banner. The lab's own "Live" (a local engine, loopback only, still a
+// simulation) maps to the modal's REAL; the line says so. Both lines keep the claim label that the old banner carried on every tab: each tab
+// also keeps its own claim tag (ClaimTag). The modal stays off until the mode is known, so it never claims one before it knows.
+export const MODE_LINES = {
+  mock: "Simulated: tables generated from the lab's own access engine, read-only; no real platform, chat tool, ticket system, gateway or tenant is touched. Every product claim is a Ping release claim, UNVERIFIED on our tenant.",
+  real: "Live, and still a simulation: the lab's own local access engine acts on your requests, loopback only with no outbound network; no real platform, chat tool, gateway or tenant is touched. Every product claim is a Ping release claim, UNVERIFIED on our tenant.",
+};
 const PRESENTER_TALK = { request: ["say-first", "request"], approvals: ["approve"], timeline: ["time-bound", "receipts"], drift: ["drift"], platforms: ["one-model"], diagram: ["why-saas-access"] };
 const MODE_KEY = "sal.mode";
 const THEME_KEY = "sal.theme";
@@ -118,7 +123,6 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's requests, grants, receipts, platform state, outbox, audit trail, policies and the lab clock are back to the start, and the diagram is back in place." : "Reset failed on the server; the view was reloaded.");
   }, [lab.reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const banner = story && mode ? story.banner[mode] : BANNER_UNKNOWN;
   const ready = story && mode;
   const props = { story, mode, vertical, lab };
   return (
@@ -155,7 +159,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <p className="banner" role="status" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{banner}</p>
         {(error || lab.error) && <p className="app-error" role="alert">Could not load the lab ({error || lab.error}). Is the server running?</p>}
         <p className="sr-only" role="status" aria-live="polite">{resetMsg}</p>
         {!presenter && story && <div className="page-head"><p className="head__intro">{story.intro}</p></div>}
@@ -189,6 +192,7 @@ export default function App() {
           )}
         </div>
       </main>
+      <ModeModal mode={mode === "live" ? "real" : "mock"} lines={MODE_LINES} suppress={!mode} storageKey="sal-mode" />
 
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
     </div>
