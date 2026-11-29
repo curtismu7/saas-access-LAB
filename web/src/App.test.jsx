@@ -76,6 +76,7 @@ describe("shell", () => {
     expect(modal).toHaveTextContent(/Simulated: tables generated from the lab's own access engine/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.mock);
+    expect(modal).toHaveTextContent(/gateway cards call a real gateway only when their settings keys are set/); // the one thing that is not simulated
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
     expect(screen.queryByTestId("banner")).toBeNull();
     expect(document.querySelector("main > .banner")).toBeNull();
@@ -91,6 +92,7 @@ describe("shell", () => {
     expect(modal).toHaveTextContent(/Live, and still a simulation/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.real);
+    expect(modal).toHaveTextContent(/Only the Privilege gateway cards can leave loopback, and only when their settings keys are set/); // not "no outbound network"
     expect(screen.getByTestId("mode")).toHaveTextContent("Live");
     await userEvent.click(screen.getByTestId("mode-modal-ok"));
     cleanup();
