@@ -1,6 +1,6 @@
 // One Express app. /api = health, info, story, diagram, state, preview and the action endpoints (requests, decisions, clock, reaper, drift, platforms,
 // policies, integrations, reset). Server state per workspace id (X-Workspace) is one engine per vertical, so one visitor's Reset never touches another's.
-// Mock reads generated tables and refuses every write; Live drives the engine. Both are loopback-only with zero outbound calls.
+// Mock reads generated tables and refuses every write; Live drives the engine. Both are loopback-only with zero outbound calls, except the AI Guard route (/api/privilege-check) when CENTRAL_AGENT_A2A_* is set.
 import fs from 'node:fs';
 import { readFileSettings, doorConfig, createRealDoor } from './gatewayReal.js';
 import path from 'node:path';

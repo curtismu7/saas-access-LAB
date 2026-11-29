@@ -6,13 +6,13 @@ Tier: Demo
 Repo: https://github.com/curtismu7/saas-access-LAB
 Catalog: D104
 
-**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35), release 2026-11-02. **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** Nothing here calls a real platform, chat tool, ticket system, gateway, identity provider or tenant, and nothing leaves your machine.
+**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35), release 2026-11-02. **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** Nothing here calls a real platform, chat tool, ticket system, identity provider or tenant, and nothing leaves your machine, with one exception: the AI Guard button on the Request tab sends a fixed sample request (the page does not show it) and a real bearer token to the tenant's AI gateway when `CENTRAL_AGENT_A2A_URL` and `CENTRAL_AGENT_A2A_BEARER` are set; its verdict is real.
 
 ## What is simulated
 
 **Mock mode (default).** Everything runs offline in one process and is read-only. Six scripted scenarios (a warehouse role with two approval levels, self-approval refused, auto-approval by policy, two policies granting the same access, an agent and an engineer under one model, access granted outside Privilege) were run through the lab's own engine, and the tables the pages show are generated from that run (`server/src/mockTable.json`; a doctor check and a test fail if it drifts). Every write is refused with 409.
 
-**Live mode (owner-run, still local).** The same engine acts on your own requests. Each of the six platforms holds real state in this process (repository collaborators and team members, group and project members, permission set assignments, role members, Unity Catalog privilege holders, admin role assignees). You move a **lab clock** (+15 minutes, +1 hour, +1 day), so expiry and the reaper run for real. The modal the page opens on says which mode you are in. Live never touches a platform, a chat tool or a ticket system; the one thing that can leave loopback is the AI Guard button, which sends the request text and a real token to the tenant's AI gateway when `CENTRAL_AGENT_A2A_URL` and `CENTRAL_AGENT_A2A_BEARER` are set (its verdict is real).
+**Live mode (owner-run, still local).** The same engine acts on your own requests. Each of the six platforms holds real state in this process (repository collaborators and team members, group and project members, permission set assignments, role members, Unity Catalog privilege holders, admin role assignees). You move a **lab clock** (+15 minutes, +1 hour, +1 day), so expiry and the reaper run for real. The modal the page opens on says which mode you are in. Live never touches a platform, a chat tool or a ticket system; the one thing that can leave loopback is the AI Guard button, which sends a fixed sample request and a real token to the tenant's AI gateway when `CENTRAL_AGENT_A2A_URL` and `CENTRAL_AGENT_A2A_BEARER` are set (its verdict is real).
 
 What it shows:
 
@@ -44,7 +44,7 @@ The deck gives claims; the console swagger of 2026-10-31 (schema only) gives fie
 - An edit to a policy applies to new requests. A request already waiting keeps its approval chain and its chat channel, but its level and window are checked against the live policy again when the last level approves: if the policy was narrowed in the meantime, that last approval is refused (`policy_no_longer_allows`) and the request stays pending.
 - Access changed by hand over a live grant is judged against the grant: more is `elevated`, less is `reduced`, none is `missing`, and the reaper never removes an entry that was made by hand.
 - A chat approval needs the Approve and Deny message that was sent to that approver for that level; the lab keeps that on the request, so the outbox (capped at 300 entries) rolling over does not take it away.
-- State is per `X-Workspace` id, 500 workspaces and one hour of age at most, oldest evicted first. The lab is loopback only, but anything that can reach it can spray ids and evict another visitor's lab: a visitor's id is chosen by the page, not authenticated. An id that looks like a credential (24 or more hex characters, `sk-...`, `pw-...`, `token-...` and the like) is refused with HTTP 400 `bad_workspace` and never echoed; the page then makes a new id and asks once more.
+- State is per `X-Workspace` id, 500 workspaces and one hour of age at most, oldest evicted first. The lab listens on loopback only (its one outbound call is the AI Guard button's), but anything that can reach it can spray ids and evict another visitor's lab: a visitor's id is chosen by the page, not authenticated. An id that looks like a credential (24 or more hex characters, `sk-...`, `pw-...`, `token-...` and the like) is refused with HTTP 400 `bad_workspace` and never echoed; the page then makes a new id and asks once more.
 - Self-approval is never a setting. The lab has no sign-in: you choose who acts, so you can try the wrong person.
 
 ### Masking, and what it still misses
@@ -197,8 +197,9 @@ file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Caller | agent access key `SAL_GW_KEY_LAB_AGENT` (write-only, never shown) |
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
-**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
-page) — one live `tools/list` through the Agentic App with the key, then one `tools/call` probe of a
+**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`) — one live `tools/list` through the Agentic App with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `SAL_GW_URL`, `SAL_GW_APPS`,
 `SAL_GW_KEY_<NAME>` (optional `SAL_GW_VERSION`).
+
+**Not wired to the page today.** The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the card never makes this call and the page does not offer it. The route still exists: a direct `POST /api/gateway-check` can reach the gateway only if the host of `SAL_GW_URL` equals the one host netguard admits (the AI gateway host from `CENTRAL_AGENT_A2A_URL`); any other host is refused.

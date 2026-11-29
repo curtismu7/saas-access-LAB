@@ -1,7 +1,7 @@
 # OrbStack:  HOST_PORT=7250 docker compose up --build -d   ->  http://127.0.0.1:7250
 # The server binds 0.0.0.0 INSIDE the container (SALAB_BIND is the opt-in), but the port is published on loopback only.
 # Do not change the 127.0.0.1 below. HOST_PORT must stay in 7250-7299. SAL_LAB_MODE=live opens the page in Live mode
-# (still loopback, no outbound). Mock is the default.
+# (still loopback; no outbound except the AI Guard button, when CENTRAL_AGENT_A2A_* is set). Mock is the default.
 name: saas-access-lab
 
 services:

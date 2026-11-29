@@ -30,15 +30,16 @@ export const TABS = [
 ];
 // Real-or-mock modal (shared mode-modal): it replaces the long simulation banner. The lab's own "Live" (a local engine, still a simulation)
 // maps to the modal's REAL; the line says so. Both lines keep the claim label that the old banner carried on every tab: each tab also keeps its
-// own claim tag (ClaimTag). Both lines also say the platforms' access models are the lab's own, and name the one thing that is not simulated:
-// the AI Guard button on the Request tab (POST /api/privilege-check) sends its visible text plus the CENTRAL_AGENT_A2A_BEARER token to the
-// tenant's AI gateway in either mode when CENTRAL_AGENT_A2A_* is set, and that verdict is real. The gateway-check card is not named: it reads
-// info.realAvailable, which /api/info does not return, so it never calls the gateway. The modal shows nothing (mode null) until the mode
-// is known, so it never claims one before it knows.
-const AI_GUARD_LINE = "Exception: the AI Guard button sends the request text and a real token to the tenant's AI gateway when CENTRAL_AGENT_A2A_* is set; that verdict is real.";
+// own claim tag (ClaimTag). Both lines also say the platforms are the lab's own models, and name the one thing that is not simulated:
+// the AI Guard button on the Request tab (POST /api/privilege-check) posts a fixed sample request (DEFAULT_TEXT in PrivilegeCheck, not shown
+// on the page) plus the CENTRAL_AGENT_A2A_BEARER token to the tenant's AI gateway in either mode when CENTRAL_AGENT_A2A_* is set, and that
+// verdict is real. The gateway-check card is not named: it reads info.realAvailable, which /api/info does not return, so it never calls the
+// gateway. The modal shows nothing (mode null) until the mode is known, so it never claims one before it knows.
+const AI_GUARD_LINE = "Exception: the AI Guard button sends a fixed sample request and a real token to the tenant's AI gateway when configured; that verdict is real.";
+const CLAIM_LINE = "Product claims are Ping release claims, UNVERIFIED on our tenant.";
 export const MODE_LINES = {
-  mock: `Simulated: tables generated from the lab's own access engine, read-only; the platforms' access models are the lab's own, and no real platform, chat tool or ticket system is touched. Every product claim is a Ping release claim, UNVERIFIED on our tenant. ${AI_GUARD_LINE}`,
-  real: `Live, and still a simulation: the lab's own local access engine acts on your requests and holds real state in this process; the platforms' access models are the lab's own, and no real platform, chat tool or ticket system is touched. Every product claim is a Ping release claim, UNVERIFIED on our tenant. ${AI_GUARD_LINE}`,
+  mock: `Simulated: read-only tables from the lab's own models of the six platforms; no real platform, chat tool or ticket system is touched. ${CLAIM_LINE} ${AI_GUARD_LINE}`,
+  real: `Live, and still a simulation: the lab's own engine, with its own models of the six platforms, acts on your requests and keeps in-memory state; no real platform, chat tool or ticket system is touched. ${CLAIM_LINE} ${AI_GUARD_LINE}`,
 };
 const PRESENTER_TALK = { request: ["say-first", "request"], approvals: ["approve"], timeline: ["time-bound", "receipts"], drift: ["drift"], platforms: ["one-model"], diagram: ["why-saas-access"] };
 const MODE_KEY = "sal.mode";
@@ -197,7 +198,7 @@ export default function App() {
           )}
         </div>
       </main>
-      <ModeModal mode={mode && !(error || lab.error) ? (mode === "live" ? "real" : "mock") : null} lines={MODE_LINES} suppress={!mode} storageKey="sal-mode" />
+      <ModeModal mode={mode && !(error || lab.error) ? (mode === "live" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="sal-mode" />
 
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
     </div>

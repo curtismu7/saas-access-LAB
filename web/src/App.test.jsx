@@ -73,11 +73,11 @@ describe("shell", () => {
     const modal = await screen.findByTestId("mode-modal", {}, T);
     expect(modal).toHaveAttribute("data-mode", "mock");
     expect(modal).toHaveTextContent(/^MOCK/);
-    expect(modal).toHaveTextContent(/Simulated: tables generated from the lab's own access engine/);
+    expect(modal).toHaveTextContent(/Simulated: read-only tables from the lab's own models of the six platforms/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.mock);
-    expect(modal).toHaveTextContent(/the platforms' access models are the lab's own/);
-    expect(modal).toHaveTextContent(/the AI Guard button sends the request text and a real token to the tenant's AI gateway when CENTRAL_AGENT_A2A_\* is set; that verdict is real/); // the one thing that is not simulated
+    expect(modal).toHaveTextContent(/the AI Guard button sends a fixed sample request and a real token to the tenant's AI gateway when configured; that verdict is real/); // the one thing that is not simulated
+    expect(modal.textContent).not.toMatch(/request text|visible text|CENTRAL_AGENT_A2A/); // the button sends a hard-coded sample the page does not show; the env names live in the README
     expect(modal.textContent).not.toMatch(/gateway cards?/i); // the gateway-check card never calls a gateway (no realAvailable in /api/info)
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
     expect(screen.queryByTestId("banner")).toBeNull();
@@ -94,8 +94,9 @@ describe("shell", () => {
     expect(modal).toHaveTextContent(/Live, and still a simulation/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.real);
-    expect(modal).toHaveTextContent(/the platforms' access models are the lab's own/);
-    expect(modal).toHaveTextContent(/the AI Guard button sends the request text and a real token to the tenant's AI gateway/); // not "no outbound network"
+    expect(modal).toHaveTextContent(/its own models of the six platforms/);
+    expect(modal).toHaveTextContent(/keeps in-memory state/);
+    expect(modal).toHaveTextContent(/the AI Guard button sends a fixed sample request and a real token to the tenant's AI gateway/); // not "no outbound network"
     expect(modal.textContent).not.toMatch(/gateway cards?|leave loopback/i);
     expect(screen.getByTestId("mode")).toHaveTextContent("Live");
     await userEvent.click(screen.getByTestId("mode-modal-ok"));

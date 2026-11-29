@@ -24,7 +24,7 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   const major = Number(process.versions.node.split('.')[0]);
   add('node', major >= 26 ? 'pass' : 'fail', `v${process.versions.node} (need >= 26)`);
 
-  try { add('mode', 'pass', `${modeFrom(env)} is the opening mode (mock is the default); the header toggle switches between mock and live, both loopback-only`); }
+  try { add('mode', 'pass', `${modeFrom(env)} is the opening mode (mock is the default); the header toggle switches between mock and live, both loopback-only (the one outbound call is the AI Guard button's, when CENTRAL_AGENT_A2A_* is set)`); }
   catch (e) { add('mode', 'fail', e.message); }
 
   try { add('bind', 'pass', `${assertBindAllowed(bindHost(env), env)}${env.SALAB_BIND ? ' (SALAB_BIND opt-in)' : ' (loopback)'}`); }
@@ -82,7 +82,7 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   const ng = await netguardSelfTest();
   add('netguard', ng.ok ? 'pass' : 'fail', ng.ok ? `blocked fetch, socket, socket-by-IP, dns lookup, dns resolve and udp to a non-loopback host (${ng.blocked}/6)` : ng.detail);
 
-  add('tenant', 'pass', 'simulated only: no tenant, no credentials, no outbound network; every product claim is UNVERIFIED on our tenant');
+  add('tenant', 'pass', 'simulated only: no tenant touched, no credentials held, no outbound network except the AI Guard button (when CENTRAL_AGENT_A2A_* is set); every product claim is UNVERIFIED on our tenant');
   return checks;
 }
 
