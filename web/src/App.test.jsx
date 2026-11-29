@@ -560,6 +560,14 @@ describe("the other tabs", () => {
     for (const other of ["finance", "health", "retail"]) for (const v of [VERTICALS[other].castBrand, VERTICALS[other].castRepo, VERTICALS[other].castEngineer]) expect(text).not.toContain(v);
   });
 
+  it("the default page's intro names AirGuard Airlines (no tab opened); another pack's intro names its own brand", async () => {
+    await mount();
+    await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(/AirGuard Airlines sees this on every platform/), T);
+    await userEvent.selectOptions(screen.getByTestId("vertical-select"), "health");
+    await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(/Contoso Health sees this on every platform/), T);
+    expect(document.querySelector(".head__intro")).not.toHaveTextContent("AirGuard");
+  });
+
   it("the vertical switch reloads the cast: names change in the story, the roster and the form", async () => {
     await live();
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "health");

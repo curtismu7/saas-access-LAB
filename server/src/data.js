@@ -3,7 +3,7 @@
 export const TITLE = 'SaaS Access LAB';
 export const RELEASE = '2026-11-02';
 export const CLAIM_LABEL = 'Ping release claim, UNVERIFIED on our tenant';
-export const INTRO = 'Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. The claim: access to the systems engineers use is requested, approved, time-bound and removed automatically, with a receipt for every grant, across six platforms, for people and for agents alike. Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35).';
+export const INTRO = 'Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. {{castBrand}} sees this on every platform its engineers use. The claim: access to the systems engineers use is requested, approved, time-bound and removed automatically, with a receipt for every grant, across six platforms, for people and for agents alike. Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35).';
 
 export const BANNER = {
   mock: `SIMULATED, MOCK mode: tables generated from the lab's own access engine and read-only. Every product claim is a ${CLAIM_LABEL} (release ${RELEASE}). No real platform, chat tool, ticket system, gateway or tenant is touched, and the platforms' access models are the lab's own.`,

@@ -34,6 +34,17 @@ test('the default vertical is airlines, AirGuard Airlines, host airguard, and a 
   });
 });
 
+test('the intro on the default page names the customer; each other pack names its own brand', async () => {
+  await withServer(async (url) => {
+    const intro = async (q = '') => (await json(await get(url, `/api/story${q}`))).intro;
+    assert.match(await intro(), /AirGuard Airlines sees this on every platform its engineers use/);
+    for (const [v, brand] of [['finance', 'Fabrikam Bank'], ['health', 'Contoso Health'], ['retail', 'Northwind Retail']]) {
+      const t = await intro(`?vertical=${v}`);
+      assert.ok(t.includes(`${brand} sees this`), v); assert.ok(!t.includes('AirGuard'), v);
+    }
+  });
+});
+
 test('no other pack\'s name and no retired brand anywhere in the airline run: story, diagrams, every Mock scenario, the preset answers', async () => {
   assert.ok(otherNames().length > 40, 'the sweep has names to look for');
   assert.deepEqual(leaks(JSON.stringify(buildStory(DEFAULT_CAST, 'airlines'))), [], 'story');
