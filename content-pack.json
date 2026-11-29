@@ -151,7 +151,7 @@
     {
       "id": "try-self-approval",
       "label": "Scenario 2: Self-approval is refused",
-      "description": "lee.park asks for access during a payments settlement incident and tries to approve their own request. The lab refuses, and says why. A colleague in the security group approves.",
+      "description": "dave.okoro asks for access during a schedule-disruption incident and tries to approve their own request. The lab refuses, and says why. A colleague in the security group approves.",
       "group": "try-it",
       "action": {
         "type": "route",
@@ -332,7 +332,7 @@
     {
       "id": "S02",
       "title": "Self-approval is refused",
-      "say": "lee.park asks for access during a payments settlement incident and tries to approve their own request. The lab refuses, and says why. A colleague in the security group approves."
+      "say": "dave.okoro asks for access during a schedule-disruption incident and tries to approve their own request. The lab refuses, and says why. A colleague in the security group approves."
     },
     {
       "id": "S03",

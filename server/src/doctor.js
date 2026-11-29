@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { assertBindAllowed, bindHost, portProblem, scanHosts, scanKeys, DEFAULT_PORT, PORT_MIN, PORT_MAX } from './safety.js';
 import { netguardSelfTest } from './netguard.js';
-import { VERTICALS, unfilled } from './cast.js';
+import { DEFAULT_VERTICAL, VERTICALS, unfilled } from './cast.js';
 import { buildStory, rawStory } from './story.js';
 import { Engine } from './engine.js';
 import { EXPECTED, buildMockTable, runScenario, scenarioList } from './scenarios.js';
@@ -57,7 +57,7 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   const fresh = buildMockTable();
   add('mock-table', JSON.stringify(fresh) === JSON.stringify(table) ? 'pass' : 'fail', JSON.stringify(fresh) === JSON.stringify(table) ? 'the mock table matches the engine' : 'the mock table drifts from the engine (run npm run mock-table)');
 
-  const e = new Engine(VERTICALS.finance);
+  const e = new Engine(VERTICALS[DEFAULT_VERTICAL]);
   e.createRequest({ requestedBy: e.cast.castEngineer, subjectKind: 'human', subjectId: e.cast.castEngineer, platform: 'github', resource: 'gh-repo-core', level: 'read', durationMin: 30, policyId: 'pol-code-read' });
   e.advance({ minutes: 31 });
   const v = e.verifyReceipts();
@@ -65,7 +65,7 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
 
   const raw = rawStory();
   const text = JSON.stringify(raw);
-  const holes = unfilled(text, VERTICALS.finance);
+  const holes = unfilled(text, VERTICALS[DEFAULT_VERTICAL]);
   add('story-tokens', holes.length ? 'fail' : 'pass', holes.length ? `unfilled {{tokens}}: ${[...new Set(holes)].join(', ')}` : 'every {{cast}} token is filled');
   const badVert = Object.entries(VERTICALS).filter(([, v2]) => unfilled(text, v2).length).map(([k]) => k);
   add('verticals', badVert.length ? 'fail' : 'pass', badVert.length ? `verticals missing a token: ${badVert.join(', ')}` : `${Object.keys(VERTICALS).length} vertical packs fill every token`);
@@ -75,9 +75,9 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   const keys = scanKeys(filled);
   const creds = Object.entries(VERTICALS).filter(([k, v2]) => JSON.stringify(maskDeep(buildStory(v2, k))) !== JSON.stringify(buildStory(v2, k)));
   add('story-keys', keys.length || creds.length ? 'fail' : 'pass', keys.length || creds.length ? 'credential-shaped text in the story data' : 'no credential-shaped value anywhere in the story data');
-  const story = buildStory(VERTICALS.finance, 'finance');
+  const story = buildStory(VERTICALS[DEFAULT_VERTICAL], DEFAULT_VERTICAL);
   add('masking', JSON.stringify(maskDeep(story)) === JSON.stringify(story) ? 'pass' : 'fail', 'the response mask leaves the story untouched (it only changes credential-shaped values)');
-  add('diagrams', DIAGRAM_NAMES.every((n) => buildDiagram(VERTICALS.finance, n).steps.length > 0) ? 'pass' : 'fail', `${DIAGRAM_NAMES.length} diagram-studio/1 diagrams load and validate`);
+  add('diagrams', DIAGRAM_NAMES.every((n) => buildDiagram(VERTICALS[DEFAULT_VERTICAL], n).steps.length > 0) ? 'pass' : 'fail', `${DIAGRAM_NAMES.length} diagram-studio/1 diagrams load and validate`);
 
   const ng = await netguardSelfTest();
   add('netguard', ng.ok ? 'pass' : 'fail', ng.ok ? `blocked fetch, socket, socket-by-IP, dns lookup, dns resolve and udp to a non-loopback host (${ng.blocked}/6)` : ng.detail);

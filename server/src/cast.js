@@ -1,5 +1,5 @@
 // {{token}} templating for the story and catalog data. customer.config.json (optional, git-ignored) overrides brand, host and the first engineer.
-// Tokens are filled from one of three vertical packs. A test fails on any token a pack does not define.
+// Tokens are filled from one of four vertical packs (airlines is the default). A test fails on any token a pack does not define.
 // Every person, agent, repository, role and host in a pack is synthetic: only .example hosts, no real company, tenant or account.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
@@ -9,6 +9,14 @@ const MAX_CAST = 40;
 const ID = /^[a-z0-9.-]{1,40}$/;
 
 export const VERTICALS = {
+  airlines: {
+    castBrand: 'AirGuard Airlines', castHost: 'airguard', castEngineer: 'alice.chen', castEngineer2: 'bob.reyes', castManager: 'dana.olsen', castOwner: 'priya.nair',
+    castDataOwner: 'grace.okafor', castSecLead: 'dave.okoro', castSecLead2: 'emma.hartley', castAgent: 'rebooking-specialist', castAgent2: 'passenger-chat-agent',
+    castRepo: 'fare-payments-api', castInfraRepo: 'ops-deploy-pipeline', castTeam: 'release-captains', castGroup: 'flight-ops-platform', castProject: 'pss-gateway',
+    castPermSet: 'Customer Care Reader', castPermSetGroup: 'Disruption Desk', castRole1: 'RESERVATIONS_RO', castRole2: 'CREW_RW',
+    castSchema: 'main.reservations_gold', castPiiSchema: 'main.passenger_records', castAdminRole1: 'Help Desk Admin', castAdminRole2: 'Groups Admin',
+    castIncident: 'a schedule-disruption incident', castWarehouse: 'the nightly schedule-rebuild job',
+  },
   finance: {
     castBrand: 'Fabrikam Bank', castHost: 'fabrikam', castEngineer: 'maya.chen', castEngineer2: 'omar.reyes', castManager: 'priya.nair', castOwner: 'sam.jones',
     castDataOwner: 'ines.duarte', castSecLead: 'lee.park', castSecLead2: 'ana.silva', castAgent: 'refund-assistant', castAgent2: 'ledger-reconciler',
@@ -34,7 +42,7 @@ export const VERTICALS = {
     castIncident: 'a checkout outage', castWarehouse: 'the peak-season stock job',
   },
 };
-export const DEFAULT_VERTICAL = 'finance';
+export const DEFAULT_VERTICAL = 'airlines';
 export const DEFAULT_CAST = VERTICALS[DEFAULT_VERTICAL];
 
 export const unfilled = (text, cast) => [...String(text).matchAll(TOKEN)].map((m) => m[1]).filter((k) => !Object.hasOwn(cast, k));

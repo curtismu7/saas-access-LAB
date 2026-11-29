@@ -15,12 +15,12 @@ test('health, info and story answer; the story fills every token for every verti
     assert.equal(h.schema, 'demo-health/1'); assert.equal(h.demo.id, 'saas-access-lab');
     const info = await json(await get(url, '/api/info'));
     assert.deepEqual([info.simulated, info.unverified, info.release], [true, true, '2026-11-02']);
-    for (const v of ['finance', 'health', 'retail']) {
+    for (const v of ['airlines', 'finance', 'health', 'retail']) {
       const s = await json(await get(url, `/api/story?vertical=${v}`));
       assert.ok(!/\{\{/.test(JSON.stringify(s)), v);
       assert.equal(s.platforms.length, 6); assert.equal(s.vertical, v);
     }
-    assert.equal((await json(await get(url, '/api/story?vertical=__proto__'))).vertical, 'finance', 'an unknown vertical falls back, never errors');
+    assert.equal((await json(await get(url, '/api/story?vertical=__proto__'))).vertical, 'airlines', 'an unknown vertical falls back to the airline default, never errors');
   });
 });
 
@@ -114,7 +114,7 @@ test('concurrent approvals over HTTP: two approvers at once give exactly one gra
     await ask(url, { policyId: 'pol-incident' });
     const rs = await Promise.all([C.castSecLead, C.castSecLead2].map((a) => decide(url, 'req-0001', { approver: a, decision: 'approve' })));
     assert.deepEqual(rs.map((r) => r.status).sort(), [200, 409]);
-    assert.equal((await json(await get(url, '/api/state?mode=live'))).state.grants.length, 1);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.grants.length, 1);
   });
 });
 
@@ -134,15 +134,15 @@ test('preview works in both modes, creates nothing, and reports refusals as data
 test('workspaces are isolated: one visitor\'s request, clock and Reset never touch another\'s', async () => {
   await withServer(async (url) => {
     await ask(url, {}, 'ws-a'); await post(url, '/api/clock', live({ clock: { minutes: 30 } }), W('ws-a'));
-    const a = await json(await get(url, '/api/state?mode=live', W('ws-a')));
-    const b = await json(await get(url, '/api/state?mode=live', W('ws-b')));
+    const a = await json(await get(url, '/api/state?mode=live&vertical=finance', W('ws-a')));
+    const b = await json(await get(url, '/api/state?mode=live&vertical=finance', W('ws-b')));
     assert.equal(a.state.requests.length, 1); assert.equal(b.state.requests.length, 0);
     assert.equal(a.state.clock, '2026-11-02T09:30:00.000Z'); assert.equal(b.state.clock, '2026-11-02T09:00:00.000Z');
     await ask(url, {}, 'ws-b');
     const reset = await json(await post(url, '/api/reset', {}, W('ws-a')));
     assert.deepEqual(reset, { reset: 'ok', workspace: 'ws-a' });
-    assert.equal((await json(await get(url, '/api/state?mode=live', W('ws-a')))).state.requests.length, 0);
-    assert.equal((await json(await get(url, '/api/state?mode=live', W('ws-b')))).state.requests.length, 1);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance', W('ws-a')))).state.requests.length, 0);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance', W('ws-b')))).state.requests.length, 1);
     assert.equal((await post(url, '/api/reset', {}, W('Bad Id'))).status, 400);
   });
 });
