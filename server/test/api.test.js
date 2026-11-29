@@ -48,7 +48,7 @@ test('Mock is read-only: every write is refused with 409 and changes nothing', a
       post(url, '/api/policies/pol-incident/retire', body), put(url, '/api/integrations', { ...body, integrations: {} }),
     ];
     for (const r of await Promise.all(calls)) { assert.equal(r.status, 409); assert.equal((await r.json()).error, 'mock_is_read_only'); }
-    assert.equal((await json(await get(url, '/api/state?mode=live'))).state.requests.length, 0);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.requests.length, 0);
   });
 });
 
@@ -64,7 +64,7 @@ test('writes need a mode of mock or live, an object body, and only known top-lev
     const r3 = await post(url, '/api/clock', live({ clock: { minutes: 5, secret: 'x' } }));
     assert.equal((await r3.json()).error, 'unknown_field');
     assert.equal((await post(url, '/api/requests', live({ request: 'x' }))).status, 400);
-    assert.equal((await json(await get(url, '/api/state?mode=live'))).state.requests.length, 0);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.requests.length, 0);
   });
 });
 
@@ -105,7 +105,7 @@ test('every refusal of a bad request: a duration that is a string, negative, zer
     for (const d of ['60', -1, 0, 99999999, 1.5, null]) { const r = await ask(url, { durationMin: d }); assert.equal(r.status, d === 99999999 ? 400 : 400, String(d)); }
     const r = await post(url, '/api/requests', live({ request: (({ durationMin, ...rest }) => rest)(spec()) }));
     assert.equal(r.status, 400); assert.equal((await r.json()).error, 'bad_duration');
-    assert.equal((await json(await get(url, '/api/state?mode=live'))).state.requests.length, 0);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.requests.length, 0);
   });
 });
 
@@ -127,7 +127,7 @@ test('preview works in both modes, creates nothing, and reports refusals as data
       assert.equal(bad.preview.error.code, 'bad_duration');
     }
     assert.equal((await post(url, '/api/preview', { mode: 'nope', request: {} })).status, 400);
-    assert.equal((await json(await get(url, '/api/state?mode=live'))).state.requests.length, 0);
+    assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.requests.length, 0);
   });
 });
 
@@ -159,7 +159,7 @@ test('each vertical has its own engine inside a workspace; Reset clears all of t
 
 test('the policy editor over HTTP: a valid edit applies, an invalid one is refused with every reason, retire releases grants', async () => {
   await withServer(async (url) => {
-    const cur = (await json(await get(url, '/api/state?mode=live'))).state.policies.find((p) => p.id === 'pol-incident');
+    const cur = (await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.policies.find((p) => p.id === 'pol-incident');
     const edit = { maxLevel: cur.maxLevel, maxDurationMin: 100, chain: cur.chain, requireDistinctApprovers: cur.requireDistinctApprovers, requestTtlMin: cur.requestTtlMin, channel: cur.channel, autoApprove: cur.autoApprove };
     const ok = await put(url, '/api/policies/pol-incident', live({ policy: edit }));
     assert.equal(ok.status, 200); assert.equal((await ok.json()).state.policies.find((p) => p.id === 'pol-incident').maxDurationMin, 100);

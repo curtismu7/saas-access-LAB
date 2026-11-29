@@ -90,7 +90,8 @@ test('a corpus secret typed into every field, key, path segment, query, header a
         await send('error', row, secret, 'GET', e && `/%E0%A4%A${e}`, { headers: ws });
         await send('error', row, secret, 'POST', e && `/api/requests/%E0%A4%A${e}/cancel`, { json: live({}), headers: ws });
         // the state afterwards, Live (this workspace) and Mock
-        for (const p of ['/api/state?mode=live', '/api/state?mode=mock']) await send('state', row, secret, 'GET', p, { headers: ws });
+        await send('accepted', row, secret, 'POST', '/api/requests', { json: live({ request: spec({ reason: v }) }), headers: ws }); // written last (the sweep above resets), so the state reads below see a stored payload
+        for (const p of ['/api/state?mode=live&vertical=finance', '/api/state?mode=live', '/api/state?mode=mock']) await send('state', row, secret, 'GET', p, { headers: ws });
         await send('state', row, secret, 'GET', '/api/story', {}); await send('state', row, secret, 'GET', '/api/diagram?name=x', {});
       }
     } finally { process.stdout.write = so; process.stderr.write = se; }
