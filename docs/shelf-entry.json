@@ -10,7 +10,7 @@
       "composeFile": "saas-access-LAB/docker-compose.yml",
       "composeOverlays": [],
       "catalogId": "D104",
-      "notes": "Host-run: ./scripts/run.sh (port 7250). Docker: HOST_PORT=7250 docker compose up --build -d (published on 127.0.0.1 only). Mock and Live are both loopback-only with zero outbound calls; the lab holds no credential for any platform."
+      "notes": "Host-run: ./scripts/run.sh (port 7250). Docker: HOST_PORT=7250 docker compose up --build -d (published on 127.0.0.1 only). Mock and Live are both loopback-only; the one exception is the AI Guard button, which calls the tenant's AI gateway when CENTRAL_AGENT_A2A_* is set; the lab holds no credential for any platform."
     }
   ]
 }

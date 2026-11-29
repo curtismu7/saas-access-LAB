@@ -76,7 +76,9 @@ describe("shell", () => {
     expect(modal).toHaveTextContent(/Simulated: tables generated from the lab's own access engine/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.mock);
-    expect(modal).toHaveTextContent(/gateway cards call a real gateway only when their settings keys are set/); // the one thing that is not simulated
+    expect(modal).toHaveTextContent(/the platforms' access models are the lab's own/);
+    expect(modal).toHaveTextContent(/the AI Guard button sends the request text and a real token to the tenant's AI gateway when CENTRAL_AGENT_A2A_\* is set; that verdict is real/); // the one thing that is not simulated
+    expect(modal.textContent).not.toMatch(/gateway cards?/i); // the gateway-check card never calls a gateway (no realAvailable in /api/info)
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
     expect(screen.queryByTestId("banner")).toBeNull();
     expect(document.querySelector("main > .banner")).toBeNull();
@@ -92,7 +94,9 @@ describe("shell", () => {
     expect(modal).toHaveTextContent(/Live, and still a simulation/);
     expect(modal).toHaveTextContent(/UNVERIFIED on our tenant/);
     expect(modal.textContent).toContain(MODE_LINES.real);
-    expect(modal).toHaveTextContent(/Only the Privilege gateway cards can leave loopback, and only when their settings keys are set/); // not "no outbound network"
+    expect(modal).toHaveTextContent(/the platforms' access models are the lab's own/);
+    expect(modal).toHaveTextContent(/the AI Guard button sends the request text and a real token to the tenant's AI gateway/); // not "no outbound network"
+    expect(modal.textContent).not.toMatch(/gateway cards?|leave loopback/i);
     expect(screen.getByTestId("mode")).toHaveTextContent("Live");
     await userEvent.click(screen.getByTestId("mode-modal-ok"));
     cleanup();
@@ -103,9 +107,18 @@ describe("shell", () => {
   it("the modal stays off until the mode is known, so it never claims one before it knows", async () => {
     delay = (url) => (/\/api\/info$/.test(url) ? 700 : 0);
     render(<App />);
-    await new Promise((r) => setTimeout(r, 150));
-    expect(screen.queryByTestId("mode-modal")).toBeNull(); // /api/info is still held
+    await waitFor(() => expect(seen.some((x) => /\/api\/info$/.test(x.url))).toBe(true), T); // the page has asked for /api/info and the answer is still held
+    expect(screen.queryByTestId("mode")).toBeNull(); // the mode is not known yet
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
     expect(await screen.findByTestId("mode-modal", {}, T)).toHaveAttribute("data-mode", "mock");
+  });
+
+  it("when the lab cannot load, the error alert shows and the modal does not claim a mode over it", async () => {
+    override = (url) => (/\/api\/story/.test(url) ? new Response("{}", { status: 500, headers: { "content-type": "application/json" } }) : null);
+    render(<App />);
+    expect(await screen.findByRole("alert", {}, T)).toHaveTextContent(/Could not load the lab/);
+    expect(await screen.findByTestId("mode", {}, T)).toHaveTextContent("Mock"); // the mode is known, so without the guard the modal would be open
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
   it("says it is a Ping release claim, UNVERIFIED on our tenant, on every tab, in presenter mode too (the claim tag carries it now the banner is gone)", async () => {
@@ -115,7 +128,7 @@ describe("shell", () => {
       await tab(t.label);
       const tags = await screen.findAllByTestId("claim-tag", {}, T);
       expect(tags.length).toBeGreaterThan(0);
-      expect(tags[0]).toHaveTextContent("Ping release claim, UNVERIFIED on our tenant");
+      for (const tag of tags) expect(tag).toHaveTextContent("Ping release claim, UNVERIFIED on our tenant");
     }
     await tab("Request");
     await userEvent.keyboard("p");
@@ -125,7 +138,9 @@ describe("shell", () => {
     for (const t of TABS) {
       await tab(t.label);
       if (t.id !== "talk") expect(screen.getByTestId("presenter-say")).toBeInTheDocument();
-      expect((await screen.findAllByTestId("claim-tag", {}, T)).length).toBeGreaterThan(0);
+      const tags = await screen.findAllByTestId("claim-tag", {}, T);
+      expect(tags.length).toBeGreaterThan(0);
+      for (const tag of tags) expect(tag).toHaveTextContent("Ping release claim, UNVERIFIED on our tenant");
     }
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByTestId("presenter-say")).toBeNull();
