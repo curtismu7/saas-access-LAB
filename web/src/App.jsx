@@ -182,7 +182,7 @@ export default function App() {
               {tab === "timeline" && <TimelineTab {...props} />}
               {tab === "drift" && <DriftTab key={vertical} {...props} />}
               {tab === "platforms" && <PlatformsTab {...props} />}
-              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} />}
+              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} last={lab.last} />}
               {tab === "talk" && <TalkTrack talk={story.talkTrack} />}
               {mode === "live" && ["request", "approvals", "timeline", "drift", "platforms"].includes(tab) && <LastAction last={lab.last} />}
             </>
