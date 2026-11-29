@@ -70,8 +70,12 @@ test('the sweep: 22 payloads typed into every place of every endpoint come back 
         let n = 0; for (const pl of places(v)) { calls += 1; n += 1; texts.push(await call(url, [pl[0], pl[1], pl[2], { ...ws, ...(pl[3] || {}) }], `place ${n}`)); }
         const hit = texts.filter((t) => t.includes(needle));
         assert.deepEqual(hit.map((t) => `${t.split('\n')[0]} ... ${JSON.stringify(t.slice(Math.max(0, t.indexOf(needle) - 120), t.indexOf(needle) + 40))}`), [], `${name}: "${needle}" came back`);
+        // the sweep above includes a reset, so a request carrying the payload is written last: the state read below must see it (stored masked), not an empty workspace
+        await post(url, '/api/requests', live({ request: spec({ reason: v }) }), ws);
         // the state afterwards (requests, hops, audit, outbox, receipts) and a different workspace
-        for (const w of [ws, {}]) { const st = await (await get(url, '/api/state?mode=live', w)).text(); assert.ok(!st.includes(needle), `${name}: absent from the state afterwards`); }
+        for (const w of [ws, {}]) { const st = await (await get(url, '/api/state?mode=live&vertical=finance', w)).text(); assert.ok(!st.includes(needle), `${name}: absent from the state afterwards`); }
+        // control: the read above is the engine the writes landed in; another vertical's engine reads differently, and reading it would pass whatever the code does
+        assert.notEqual(await (await get(url, '/api/state?mode=live&vertical=finance', ws)).text(), await (await get(url, '/api/state?mode=live', ws)).text(), `${name}: the finance state differs from the default vertical's`);
       }
     } finally { process.stdout.write = realOut; process.stderr.write = realErr; }
   });

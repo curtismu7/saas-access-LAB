@@ -79,7 +79,7 @@ test('workspace gate: a credential-looking id is a 400 bad_workspace BEFORE any 
     await post(url, '/api/state', {}, { 'x-workspace': 'w-aaaa1111bbbb2222' });
     assert.equal(workspaces.size(), 0, 'info routes, a 404 and a 405 take no slot');
     // a read of a fresh workspace takes none either (peek); the first write takes exactly one
-    await get(url, '/api/state?mode=live', { 'x-workspace': 'w-aaaa1111bbbb2222' });
+    await get(url, '/api/state?mode=live&vertical=finance', { 'x-workspace': 'w-aaaa1111bbbb2222' });
     assert.equal(workspaces.size(), 0);
     assert.equal((await post(url, '/api/requests', live({ request: spec() }), { 'x-workspace': 'w-aaaa1111bbbb2222' })).status, 200);
     assert.equal(workspaces.size(), 1);

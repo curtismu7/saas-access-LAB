@@ -7,7 +7,7 @@
 export const OPAQUE_KEYS = new Set(['hash', 'prevHash', 'head', 'traceparent', 'traceId']);
 
 // Opaque by PATH (the dotted path from the root of the answer), for the two places where a lab-written value looks like a credential to the masker:
-//   state.holdings.N.key   "github|gh-repo-core|human:lee.park", built by engine.js from validated roster ids. maskDeep reads a pipe-joined "x|y|z:name" as a
+//   state.holdings.N.key   "github|gh-repo-core|human:dave.okoro", built by engine.js from validated roster ids. maskDeep reads a pipe-joined "x|y|z:name" as a
 //                          credential-shaped value (maskText does not). Anchored at the root, so a visitor's echo (hops.0.request.body...) can never match.
 //   claims.N.claim         the story's deck claims (data.js, constants). The first one says "personal access token; GitHub Enterprise Server supported", and the
 //                          masker reads "token; GitHub" as a token and its value (a false positive, see README). The story route has no visitor input.
