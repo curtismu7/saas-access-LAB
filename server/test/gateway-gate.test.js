@@ -38,7 +38,7 @@ test('with SAL_GW_URL on the one host netguard admits, a direct POST /api/gatewa
     assert.equal(res.status, 409);
     const b = await res.json();
     assert.equal(b.error, 'mock_mode');
-    assert.match(b.message, /Mock mode: no gateway is called/);
+    assert.match(b.message, /no Real run mode and never calls a gateway/);
   }
   assert.deepEqual(calls.filter((u) => u.startsWith(GW)), [], 'no fetch to the gateway host');
   assert.deepEqual(guard.attempts, [], 'no refused attempt either');
