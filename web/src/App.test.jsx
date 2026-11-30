@@ -160,10 +160,31 @@ describe("shell", () => {
     const modeSelect = await waitFor(() => screen.getByTestId("mode-select"), T);
     const live = modeSelect.querySelector('option[value="real"]');
     await waitFor(() => expect(live).toBeDisabled(), T);
-    expect(live.getAttribute("title")).toMatch(/Real is not configured: set SAL_GW_/); // the how-to tooltip
+    expect(live.getAttribute("title")).toMatch(/no Real run mode/); // the reason; it does not ask for a setting that would not help
     expect(modeSelect).toHaveValue("mock"); // a disabled option cannot be chosen
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
     expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+  });
+
+  it("with a gateway door configured, Real is still off and pressing it does nothing: the lab has no Real run mode", async () => {
+    const saved = { ...process.env };
+    Object.assign(process.env, { STANDALONE_ENV: "/nonexistent/none.env", SAL_GW_URL: "https://gw.example.invalid:8443", SAL_GW_APPS: "aggregate", SAL_GW_KEY_TESTER: "fake-key-0123456789abcdef" });
+    try {
+      await mount();
+      const modeSelect = await waitFor(() => screen.getByTestId("mode-select"), T);
+      const real = modeSelect.querySelector('option[value="real"]');
+      await waitFor(() => expect(real).toBeDisabled(), T);
+      expect(real.getAttribute("title")).not.toMatch(/SAL_GW|not configured/);
+      fireEvent.change(modeSelect, { target: { value: "real" } }); // a forced change, as a keyboard or a script could do
+      await settled();
+      expect(modeSelect).toHaveValue("mock");
+      expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
+      expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+      expect(window.localStorage.getItem("sal.mode")).not.toBe("live");
+    } finally {
+      for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+      Object.assign(process.env, saved);
+    }
   });
 
   it("the shell-bar nav pills mark the current page, and the URL hash follows; the bar comes first, then main, and there is no banner", async () => {

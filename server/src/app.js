@@ -2,7 +2,6 @@
 // policies, integrations, reset). Server state per workspace id (X-Workspace) is one engine per vertical, so one visitor's Reset never touches another's.
 // Mock reads generated tables and refuses every write; Live drives the engine. Both are loopback-only with zero outbound calls, except the AI Guard route (/api/privilege-check) when CENTRAL_AGENT_A2A_* is set.
 import fs from 'node:fs';
-import { readFileSettings, doorConfig, createRealDoor } from './gatewayReal.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -99,33 +98,21 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
     });
   });
 
-  // Rule 19: the Mock/Real toggle. Live is a local engine; Real is the shared gateway hop: an agent key from
-  // the shared settings file calling a live Privilege door (SAL_GW_* keys). The AI-Guard real hop stays too.
-  const REAL_UNAVAILABLE = 'Real is not configured: set SAL_GW_URL, SAL_GW_APPS and at least one SAL_GW_KEY_<NAME> in the shared settings file (~/Development/.env, or STANDALONE_ENV). Mock and Live keep working.';
-  const realDoorFrom = (env = process.env) => {
-    const p = env.STANDALONE_ENV || `${env.HOME || ''}/Development/.env`;
-    let text = '';
-    try { text = fs.readFileSync(p, 'utf8'); } catch { /* the environment may still carry the keys */ }
-    for (const [k, v] of Object.entries(env)) if (k.startsWith('SAL_GW_') && v) text += `\n${k}=${v}`;
-    const cfg = doorConfig(text, 'SAL');
-    return cfg.ok ? createRealDoor({ config: cfg, clientInfo: { name: 'saas-access-lab', version: '0.1.0' } }) : null;
-  };
-  api.get('/mode', (_req, res) => { noStore(res); res.json({ source: 'mock', realAvailable: Boolean(realDoorFrom()), realReason: REAL_UNAVAILABLE }); });
+  // Rule 19: the Mock/Real toggle. The served app has no Real run mode: GET /mode is always 'mock' with realAvailable false, and POST /mode {source:'real'}
+  // is refused with 409 real_not_available, whether or not SAL_GW_* settings exist (nothing here reads them). Live is the lab's own local engine; the
+  // owner opens it with SAL_LAB_MODE=live, not through this toggle. The lab's gateway hop (gatewayReal.js) is not reachable from the served app.
+  const REAL_UNAVAILABLE = 'Real is not available in this lab: the served app has no Real run mode and never calls a gateway, whatever gateway settings exist. Mock works.';
+  api.get('/mode', (_req, res) => { noStore(res); res.json({ source: 'mock', realAvailable: false, realReason: REAL_UNAVAILABLE }); });
   api.post('/mode', (req, res) => {
     const source = bodyOf(req).source;
     if (source !== 'mock' && source !== 'real') return res.status(400).json({ error: 'bad_request', detail: 'source must be exactly "mock" or "real"' });
-    if (source === 'real') {
-      const door = realDoorFrom();
-      if (!door) return res.status(409).json({ error: 'real_not_available', message: REAL_UNAVAILABLE });
-      return res.json({ source: 'real', realAvailable: true, doors: door.apps, gateway: door.origin });
-    }
-    res.json({ source: 'mock', realAvailable: Boolean(realDoorFrom()), realReason: null });
+    if (source === 'real') return res.status(409).json({ error: 'real_not_available', message: REAL_UNAVAILABLE });
+    res.json({ source: 'mock', realAvailable: false, realReason: null });
   });
 
-  // The served app has no Real run mode (GET /mode is always 'mock'; the page's "Real" is the lab's own local engine), so the gateway check
-  // (tools/list through a door, then a refusal probe) is gated unconditionally: 409 mock_mode BEFORE any settings read, door construction or
-  // network access. A direct POST never reaches the gateway, even when the host of SAL_GW_URL is one the netguard admits.
-  api.post('/gateway-check', (_req, res) => res.status(409).json({ error: 'mock_mode', message: 'Mock mode: no gateway is called. This lab has no live gateway backend.' }));
+  // The served app has no Real run mode, so the gateway check (tools/list through a door, then a refusal probe) is gated unconditionally: 409 BEFORE any
+  // settings read, door construction or network access. A direct POST never reaches the gateway, even when the host of SAL_GW_URL is one the netguard admits.
+  api.post('/gateway-check', (_req, res) => res.status(409).json({ error: 'mock_mode', message: 'The gateway check is not available: this lab has no Real run mode and never calls a gateway, whether or not one is configured.' }));
 
   api.get('/state', workspace, (req, res) => {
     const id = req.workspaceId;

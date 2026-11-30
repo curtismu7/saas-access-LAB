@@ -182,24 +182,10 @@ No SE k8s build (deferred by the owner, 2026-10-31). Catalog id D104 (assigned 2
 
 ---
 
-## Real mode: through the PingOne Privilege gateway
+## Real mode: not available
 
-Real mode here is one live call through the PingOne Privilege gateway (the origin in
-`SAL_GW_URL`) with an agent access key from the shared settings
-file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
+The served app has no Real run mode. `GET /api/mode` always answers `source: "mock"` with `realAvailable: false`, `POST /api/mode` with `{"source":"real"}` is refused with `409 real_not_available`, and the Real option in the top menu is off with that reason. Nothing in the served app reads `SAL_GW_URL`, `SAL_GW_APPS` or `SAL_GW_KEY_<NAME>` or calls a PingOne Privilege gateway, whether or not they are set. The page's own "Live" mode is the lab's local engine (`SAL_LAB_MODE=live`), which is still a simulation.
 
-**Privilege objects this lab uses:**
+`POST /api/gateway-check` is gated the same way: it answers `409 {error:'mock_mode'}` before any settings read or network access, even if the host of `SAL_GW_URL` is one netguard admits (`server/test/gateway-gate.test.js`). The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the page never makes this call. The only real call the lab can make is the AI Guard button, described at the top.
 
-| Object | Value |
-|---|---|
-| Gateway | the origin in `SAL_GW_URL` (a PingOne Privilege gateway you can reach) |
-| Agentic App | `aggregate-limited` — client path `/aggregate-limited/mcp` |
-| Caller | agent access key `SAL_GW_KEY_LAB_AGENT` (write-only, never shown) |
-| Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
-
-**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`) — one live `tools/list` through the Agentic App with the key, then one `tools/call` probe of a
-tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
-back unaltered (keys scrubbed). Settings keys: `SAL_GW_URL`, `SAL_GW_APPS`,
-`SAL_GW_KEY_<NAME>` (optional `SAL_GW_VERSION`).
-
-**Not wired to the page today.** The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the card never makes this call and the page does not offer it. The served app has no Real run mode, so `POST /api/gateway-check` is gated unconditionally: it answers `409 {error:'mock_mode'}` before any settings read or network access, even if the host of `SAL_GW_URL` is one netguard admits (`server/test/gateway-gate.test.js`).
+The code for a gateway hop (an agent access key from the shared settings file calling a live Privilege gateway app: `tools/list`, then one refused `tools/call`) exists in `server/src/gatewayReal.js`, but no route of the served app uses it today.
