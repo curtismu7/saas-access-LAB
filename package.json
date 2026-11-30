@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SaaS Access: just-in-time, time-bound access to GitHub, GitLab, Salesforce, Snowflake, Databricks and Google Workspace, with approval chains, a reaper, receipts and drift detection, the same for humans and agents. A simulation of Ping release claims (UNVERIFIED on our tenant): mock tables, or a local real engine. No tenant, no outbound network.",
+  "description": "SaaS Access: just-in-time, time-bound access to GitHub, GitLab, Salesforce, Snowflake, Databricks and Google Workspace, with approval chains, a reaper, receipts and drift detection, the same for humans and agents. A simulation of Ping release claims (UNVERIFIED on our tenant): mock tables, or a local real engine. No tenant and no outbound network, except the AI Guard button, which sends a fixed sample request to the AI gateway when CENTRAL_AGENT_A2A_* is set.",
   "license": "MIT",
   "workspaces": [
     "server",

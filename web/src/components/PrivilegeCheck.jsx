@@ -21,7 +21,7 @@ export default function PrivilegeCheck({ text = DEFAULT_TEXT }) {
     <div className="pc" data-testid="privilege-check">
       <div className="pc__row">
         <button type="button" className="pc__run primary" onClick={run} disabled={state.phase === "running"}>
-          {state.phase === "running" ? "Calling the gateway…" : "Send the request text through live Privilege"}
+          {state.phase === "running" ? "Calling the gateway…" : "Send a fixed sample request through live Privilege (AI Guard)"}
         </button>
         <span className="pc__hint">Live call: this lab → the tenant's AI Guard (Privilege AI Guard in the decision path)</span>
       </div>

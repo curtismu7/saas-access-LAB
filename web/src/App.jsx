@@ -16,6 +16,7 @@ import ShelfLink from "./components/ShelfLink.jsx";
 import VerifyMark from "./components/VerifyMark.jsx";
 import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 import { workspaceId } from "./workspace.js";
 
 export const TABS = [
@@ -27,9 +28,19 @@ export const TABS = [
   { id: "diagram", label: "Diagram" },
   { id: "talk", label: "Talk track" },
 ];
-// The banner is never blank and never claims one mode before it knows: until the story answers it says both, honestly.
-const TAIL = "Every product claim is a Ping release claim, UNVERIFIED on our tenant (release 2026-11-02). Nothing here calls a real platform, chat tool, gateway or tenant.";
-export const BANNER_UNKNOWN = `SIMULATED, MOCK or LIVE mode (loopback only, no outbound network). ${TAIL}`;
+// Real-or-mock modal (shared mode-modal): it replaces the long simulation banner. The lab's own "Live" (a local engine, still a simulation)
+// maps to the modal's REAL; the line says so. Both lines keep the claim label that the old banner carried on every tab: each tab also keeps its
+// own claim tag (ClaimTag). Both lines also say the platforms are the lab's own models, and name the one thing that is not simulated:
+// the AI Guard button on the Request tab (POST /api/privilege-check) posts a fixed sample request (DEFAULT_TEXT in PrivilegeCheck, not shown
+// on the page) plus the CENTRAL_AGENT_A2A_BEARER token to the tenant's AI gateway in either mode when CENTRAL_AGENT_A2A_* is set, and that
+// verdict is real. The gateway-check card is not named: it reads info.realAvailable, which /api/info does not return, so it never calls the
+// gateway. The modal shows nothing (mode null) until the mode is known, so it never claims one before it knows.
+const AI_GUARD_LINE = "Exception: the AI Guard button sends a fixed sample request and a real token to the tenant's AI gateway when configured; that verdict is real.";
+const CLAIM_LINE = "Product claims are Ping release claims, UNVERIFIED on our tenant.";
+export const MODE_LINES = {
+  mock: `Simulated: read-only tables from the lab's own models of the six platforms; no real platform, chat tool or ticket system is touched. ${CLAIM_LINE} ${AI_GUARD_LINE}`,
+  real: `Live, and still a simulation: the lab's own engine, with its own models of the six platforms, acts on your requests and keeps in-memory state; no real platform, chat tool or ticket system is touched. ${CLAIM_LINE} ${AI_GUARD_LINE}`,
+};
 const PRESENTER_TALK = { request: ["say-first", "request"], approvals: ["approve"], timeline: ["time-bound", "receipts"], drift: ["drift"], platforms: ["one-model"], diagram: ["why-saas-access"] };
 const MODE_KEY = "sal.mode";
 const THEME_KEY = "sal.theme";
@@ -50,6 +61,7 @@ export default function App() {
   const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [infoOk, setInfoOk] = useState(false); // the modal names a mode only when /api/info answered; a saved or fallback mode is not a known one
   const [scenarioId, setScenarioId] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(tabFromHash());
@@ -67,7 +79,7 @@ export default function App() {
     try { localStorage.setItem(FONT_KEY, fontStep); } catch { /* not remembered */ }
   }, [fontStep]);
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || savedMode() || i.mode), () => setModeState((m) => m || savedMode() || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => { setInfoOk(true); setModeState((m) => m || savedMode() || i.mode); }, () => setModeState((m) => m || savedMode() || "mock")); }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { if (live) { setStory(j); setError(null); } }, (e) => { if (live) setError(e.message); });
@@ -118,7 +130,6 @@ export default function App() {
     setResetMsg(ok ? "Reset: your workspace's requests, grants, receipts, platform state, outbox, audit trail, policies and the lab clock are back to the start, and the diagram is back in place." : "Reset failed on the server; the view was reloaded.");
   }, [lab.reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const banner = story && mode ? story.banner[mode] : BANNER_UNKNOWN;
   const ready = story && mode;
   const props = { story, mode, vertical, lab };
   return (
@@ -155,7 +166,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page">
-        <p className="banner" role="status" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{banner}</p>
         {(error || lab.error) && <p className="app-error" role="alert">Could not load the lab ({error || lab.error}). Is the server running?</p>}
         <p className="sr-only" role="status" aria-live="polite">{resetMsg}</p>
         {!presenter && story && <div className="page-head"><p className="head__intro">{story.intro}</p></div>}
@@ -189,6 +199,7 @@ export default function App() {
           )}
         </div>
       </main>
+      <ModeModal mode={mode && infoOk && !(error || lab.error) ? (mode === "live" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="sal-mode" />
 
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
     </div>

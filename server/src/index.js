@@ -22,5 +22,5 @@ const mode = modeFrom(process.env); // refuses anything but mock or live
 const host = assertBindAllowed(bindHost(), process.env);
 // Rule 27: each Live decision leaves one timestamped line on stdout (the only place a Live run is written down; tests use a silent writer).
 const { url } = await startHttpServer({ port: resolvePort(), host, app: createApp({ runLog: createRunLog({ write: (s) => process.stdout.write(s) }) }) });
-console.log(`[saas-access-lab] simulated lab at ${url} (opens in ${mode} mode; loopback, no outbound network)`);
+console.log(`[saas-access-lab] simulated lab at ${url} (opens in ${mode} mode; loopback, and outbound only to the AI gateway host when CENTRAL_AGENT_A2A_URL is set)`);
 console.log(`[saas-access-lab] health: ${url}api/health`);

@@ -6,13 +6,13 @@ Tier: Demo
 Repo: https://github.com/curtismu7/saas-access-LAB
 Catalog: D104
 
-**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35), release 2026-11-02. **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** Nothing here calls a real platform, chat tool, ticket system, gateway, identity provider or tenant, and nothing leaves your machine.
+**Tier: Demo.** Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35), release 2026-11-02. **Every product claim is a Ping release claim, UNVERIFIED on our tenant.** Nothing here calls a real platform, chat tool, ticket system, identity provider or tenant, and nothing leaves your machine, with one exception: the AI Guard button on the Request tab sends a fixed sample request (the page does not show it) and a real bearer token to the tenant's AI gateway when `CENTRAL_AGENT_A2A_URL` and `CENTRAL_AGENT_A2A_BEARER` are set; its verdict is real.
 
 ## What is simulated
 
 **Mock mode (default).** Everything runs offline in one process and is read-only. Six scripted scenarios (a warehouse role with two approval levels, self-approval refused, auto-approval by policy, two policies granting the same access, an agent and an engineer under one model, access granted outside Privilege) were run through the lab's own engine, and the tables the pages show are generated from that run (`server/src/mockTable.json`; a doctor check and a test fail if it drifts). Every write is refused with 409.
 
-**Live mode (owner-run, still local).** The same engine acts on your own requests. Each of the six platforms holds real state in this process (repository collaborators and team members, group and project members, permission set assignments, role members, Unity Catalog privilege holders, admin role assignees). You move a **lab clock** (+15 minutes, +1 hour, +1 day), so expiry and the reaper run for real. The banner says which mode you are in. Live never leaves loopback and never touches a platform or a tenant.
+**Live mode (owner-run, still local).** The same engine acts on your own requests. Each of the six platforms holds real state in this process (repository collaborators and team members, group and project members, permission set assignments, role members, Unity Catalog privilege holders, admin role assignees). You move a **lab clock** (+15 minutes, +1 hour, +1 day), so expiry and the reaper run for real. The modal the page opens on says which mode you are in. Live never touches a platform, a chat tool or a ticket system; the one thing that can leave loopback is the AI Guard button, which sends a fixed sample request and a real token to the tenant's AI gateway when `CENTRAL_AGENT_A2A_URL` and `CENTRAL_AGENT_A2A_BEARER` are set (its verdict is real).
 
 What it shows:
 
@@ -44,7 +44,7 @@ The deck gives claims; the console swagger of 2026-10-31 (schema only) gives fie
 - An edit to a policy applies to new requests. A request already waiting keeps its approval chain and its chat channel, but its level and window are checked against the live policy again when the last level approves: if the policy was narrowed in the meantime, that last approval is refused (`policy_no_longer_allows`) and the request stays pending.
 - Access changed by hand over a live grant is judged against the grant: more is `elevated`, less is `reduced`, none is `missing`, and the reaper never removes an entry that was made by hand.
 - A chat approval needs the Approve and Deny message that was sent to that approver for that level; the lab keeps that on the request, so the outbox (capped at 300 entries) rolling over does not take it away.
-- State is per `X-Workspace` id, 500 workspaces and one hour of age at most, oldest evicted first. The lab is loopback only, but anything that can reach it can spray ids and evict another visitor's lab: a visitor's id is chosen by the page, not authenticated. An id that looks like a credential (24 or more hex characters, `sk-...`, `pw-...`, `token-...` and the like) is refused with HTTP 400 `bad_workspace` and never echoed; the page then makes a new id and asks once more.
+- State is per `X-Workspace` id, 500 workspaces and one hour of age at most, oldest evicted first. The lab listens on loopback only (its one outbound call is the AI Guard button's), but anything that can reach it can spray ids and evict another visitor's lab: a visitor's id is chosen by the page, not authenticated. An id that looks like a credential (24 or more hex characters, `sk-...`, `pw-...`, `token-...` and the like) is refused with HTTP 400 `bad_workspace` and never echoed; the page then makes a new id and asks once more.
 - Self-approval is never a setting. The lab has no sign-in: you choose who acts, so you can try the wrong person.
 
 ### Masking, and what it still misses
@@ -120,7 +120,7 @@ Other variables: `VITE_PORT` (Vite dev server, default 7251, `npm run dev -w web
 
 ## Mock and live modes
 
-The header has a **Mock / Live** toggle on every page, and the banner and the mode chip show the same mode. Mock reads tables generated from the engine (six scripted scenarios per vertical; a scenario picker on the Request tab) and is read-only: every write control is off and the API answers 409. Live drives this workspace's engine (one per vertical), keeps its requests, grants, receipts, platform state, outbox, audit trail and lab clock, and lets you edit the policies and the integrations.
+The header has a **Mock / Live** toggle on every page, and the modal the page opens on and the mode chip show the same mode (once per mode per browser session; Got it or Esc closes it). Mock reads tables generated from the engine (six scripted scenarios per vertical; a scenario picker on the Request tab) and is read-only: every write control is off and the API answers 409. Live drives this workspace's engine (one per vertical), keeps its requests, grants, receipts, platform state, outbox, audit trail and lab clock, and lets you edit the policies and the integrations.
 
 ## Run observability (rule 27)
 
@@ -141,7 +141,7 @@ npm run doctor   # 20 checks, including one real request-approve-expire cycle th
 npm run reset    # clears the default workspace (requests, grants, receipts, platform state, outbox, audit trail, clock, edited policies); the UI Reset also restores the diagram
 ```
 
-`GET /api/health` returns `demo-health/1`. **Refusals as data (the page's contract).** Every write answers with the whole fresh state and the raw hops. A refusal by the engine (self-approval, an expired request, a bad duration) is HTTP 403, 404, 409 or 400 with `ok: false` and an error code; the page sends `refusalsAs200: true`, which turns only those engine refusals into HTTP 200 with `ok: false`, so a browser does not log a deliberate refusal as a failed request. The page treats a write as a success only when the body says `ok: true`. The flag changes nothing else: the Host check, same-origin writes, an unknown mode, an unknown field, a malformed body and every Mock write (409) stay real 4xx errors, and a cross-origin page cannot use it. The workspace id comes in `X-Workspace`; every hop carries a W3C `traceparent`, and every write answers with the raw hops, including the simulated platform calls and notifications. Presenter mode: press `P` (Esc leaves); the simulation banner stays. `npm run mock-table`, `npm run talk-track` and `npm run content-pack` regenerate the generated files. See `docs/safety.md`.
+`GET /api/health` returns `demo-health/1`. **Refusals as data (the page's contract).** Every write answers with the whole fresh state and the raw hops. A refusal by the engine (self-approval, an expired request, a bad duration) is HTTP 403, 404, 409 or 400 with `ok: false` and an error code; the page sends `refusalsAs200: true`, which turns only those engine refusals into HTTP 200 with `ok: false`, so a browser does not log a deliberate refusal as a failed request. The page treats a write as a success only when the body says `ok: true`. The flag changes nothing else: the Host check, same-origin writes, an unknown mode, an unknown field, a malformed body and every Mock write (409) stay real 4xx errors, and a cross-origin page cannot use it. The workspace id comes in `X-Workspace`; every hop carries a W3C `traceparent`, and every write answers with the raw hops, including the simulated platform calls and notifications. Presenter mode: press `P` (Esc leaves); the claim tag on every tab stays. `npm run mock-table`, `npm run talk-track` and `npm run content-pack` regenerate the generated files. See `docs/safety.md`.
 
 ## Docker (optional)
 
@@ -197,8 +197,9 @@ file (`~/Development/.env`, or the file `STANDALONE_ENV` names).
 | Caller | agent access key `SAL_GW_KEY_LAB_AGENT` (write-only, never shown) |
 | Backend | `aggregate` = the gateway's MCP aggregate over `opensearch` (9 tools) + `banking-mcp` (33 tools); `aggregate-limited` = the same members with a tool filter |
 
-**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`, card on the
-page) — one live `tools/list` through the Agentic App with the key, then one `tools/call` probe of a
+**What runs in Real:** the **Privilege gateway check** (`POST /api/gateway-check`) — one live `tools/list` through the Agentic App with the key, then one `tools/call` probe of a
 tool no policy grants, so you see the gateway's own refusal shape. The gateway's words come
 back unaltered (keys scrubbed). Settings keys: `SAL_GW_URL`, `SAL_GW_APPS`,
 `SAL_GW_KEY_<NAME>` (optional `SAL_GW_VERSION`).
+
+**Not wired to the page today.** The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the card never makes this call and the page does not offer it. The served app has no Real run mode, so `POST /api/gateway-check` is gated unconditionally: it answers `409 {error:'mock_mode'}` before any settings read or network access, even if the host of `SAL_GW_URL` is one netguard admits (`server/test/gateway-gate.test.js`).
