@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "SaaS Access LAB",
-    "description": "API collection for SaaS Access LAB: the zero-standing-access story across SaaS platforms (GitHub, GitLab, Salesforce, Snowflake, Databricks, Google Workspace). Preview a time-boxed access request against the approval routing (mock mode), and read the story catalog with its platforms, roles and honest field sources. The gateway check needs live mode (real_not_available in mock — the negative case).",
+    "description": "API collection for SaaS Access LAB: the zero-standing-access story across SaaS platforms (GitHub, GitLab, Salesforce, Snowflake, Databricks, Google Workspace). Preview a time-boxed access request against the approval routing (mock mode), and read the story catalog with its platforms, roles and honest field sources. The gateway check needs live mode (409 mock_mode in mock — the negative case).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_postman_id": "postman-saas-access-lab"
   },
@@ -289,7 +289,7 @@
     },
     {
       "name": "Gateway check (live only)",
-      "description": "The gateway-check endpoint needs live mode with SAL_GW_URL/SAL_GW_APPS/SAL_GW_KEY_* configured; in mock it answers 409 real_not_available — the negative case here.",
+      "description": "The gateway-check endpoint is gated: the served app has no Real run mode, so it always answers 409 mock_mode before any network access — the negative case here.",
       "item": [
         {
           "name": "Gateway check in mock (negative, 409)",
@@ -301,7 +301,7 @@
                 "exec": [
                   "pm.test(\"Gateway check in mock (negative, 409)\", function () {",
                   "  pm.expect(pm.response.code).to.eql(409);",
-                  "  pm.expect(pm.response.json().error).to.eql('real_not_available');",
+                  "  pm.expect(pm.response.json().error).to.eql('mock_mode');",
                   "});"
                 ]
               }

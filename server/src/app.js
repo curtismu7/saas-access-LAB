@@ -122,19 +122,10 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
     res.json({ source: 'mock', realAvailable: Boolean(realDoorFrom()), realReason: null });
   });
 
-  // One real gateway check: tools/list through the door, then the gateway's refusal for a tool nothing grants.
-  api.post('/gateway-check', async (req, res) => {
-    const door = realDoorFrom();
-    if (!door) return res.status(409).json({ error: 'real_not_available', message: REAL_UNAVAILABLE });
-    if (req.body && Object.keys(req.body).some((k) => !['app', 'caller'].includes(k))) return res.status(400).json({ error: 'bad_request', detail: 'the only accepted body fields are { "app", "caller" }' });
-    const app = String(req.body?.app || door.apps[0]);
-    if (!door.apps.includes(app)) return res.status(400).json({ error: 'bad_app', detail: `app must be one of ${door.apps.join(', ')}` });
-    const caller = req.body?.caller && door.callers.some((c) => c.id === req.body.caller) ? req.body.caller : door.callers[0].id;
-    const listing = await door.list(app, caller);
-    const out = { app, caller, gateway: door.origin, listing };
-    if (listing.ok) out.refusal = await door.call(app, caller, 'saas_access_refusal_probe_tool', {});
-    res.json(out);
-  });
+  // The served app has no Real run mode (GET /mode is always 'mock'; the page's "Real" is the lab's own local engine), so the gateway check
+  // (tools/list through a door, then a refusal probe) is gated unconditionally: 409 mock_mode BEFORE any settings read, door construction or
+  // network access. A direct POST never reaches the gateway, even when the host of SAL_GW_URL is one the netguard admits.
+  api.post('/gateway-check', (_req, res) => res.status(409).json({ error: 'mock_mode', message: 'Mock mode: no gateway is called. This lab has no live gateway backend.' }));
 
   api.get('/state', workspace, (req, res) => {
     const id = req.workspaceId;
