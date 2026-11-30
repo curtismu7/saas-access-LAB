@@ -58,7 +58,7 @@ export default function ApprovalsTab({ story, mode, lab }) {
           <button type="button" className="primary" disabled={disabled} onClick={() => lab.reload()} data-testid="refresh-approvals">Refresh</button>
         </div>
         {message && <p className={message.ok ? "lesson" : "field-error"} role={message.ok ? "status" : "alert"} data-testid="decision-message">{visible(message.text)}</p>}
-        {mode !== "live" && <p className="muted">Mock is read-only: the buttons are off. Switch to Live to approve.</p>}
+        {mode !== "live" && <p className="muted">Mock is read-only: the buttons are off. Approving needs the lab started in Live (SAL_LAB_MODE=live).</p>}
         {pending.length === 0 ? <p className="muted" data-testid="no-pending">Nothing is waiting for approval.</p> : (
           <ul className="plain stack" data-testid="inbox">{pending.map((r) => <Pending key={r.id} r={r} actor={actor} via={via} comment={comment} onDecide={decide} disabled={disabled} />)}</ul>
         )}

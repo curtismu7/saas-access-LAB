@@ -33,7 +33,7 @@ export default function DriftTab({ story, mode, lab }) {
     <div className="stack">
       <section className="panel" data-testid="drift-controls">
         <h2 className="panel__title">Drift: the platform against the receipts <ClaimTag /></h2>
-        <p className="muted">Every night (and when you press the button) the reconcile reads each platform and compares it with the receipts. {mode !== "live" && "Mock is read-only: the controls are off. Switch to Live to try it."}</p>
+        <p className="muted">Every night (and when you press the button) the reconcile reads each platform and compares it with the receipts. {mode !== "live" && "Mock is read-only: the controls are off. Trying it needs the lab started in Live (SAL_LAB_MODE=live)."}</p>
         <div className="filters">
           <label>A platform administrator will
             <select value={c.op} onChange={(e) => set({ op: e.target.value })} data-testid="oob-op"><option value="grant">grant access by hand</option><option value="remove">remove access by hand</option></select>

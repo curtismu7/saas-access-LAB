@@ -24,7 +24,7 @@ export async function runChecks({ env = process.env, table = MOCK_TABLE } = {}) 
   const major = Number(process.versions.node.split('.')[0]);
   add('node', major >= 26 ? 'pass' : 'fail', `v${process.versions.node} (need >= 26)`);
 
-  try { add('mode', 'pass', `${modeFrom(env)} is the opening mode (mock is the default); the header toggle switches between mock and live, both loopback-only (the one outbound call is the AI Guard button's, when CENTRAL_AGENT_A2A_* is set)`); }
+  try { add('mode', 'pass', `${modeFrom(env)} is the opening mode (mock is the default); the header toggle cannot switch to live (Real is not available; live opens only with SAL_LAB_MODE=live), and both modes are loopback-only (the one outbound call is the AI Guard button's, when CENTRAL_AGENT_A2A_* is set)`); }
   catch (e) { add('mode', 'fail', e.message); }
 
   try { add('bind', 'pass', `${assertBindAllowed(bindHost(env), env)}${env.SALAB_BIND ? ' (SALAB_BIND opt-in)' : ' (loopback)'}`); }

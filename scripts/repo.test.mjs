@@ -113,3 +113,15 @@ test('app CSS follows the CSS standard: tokens only, no dark-mode media query, n
 test('the repo carries no k8s manifests, no bare MODE and no credential field in the web code', () => {
   for (const f of ['App.jsx', 'components/RequestTab.jsx', 'components/ApprovalsTab.jsx', 'components/DriftTab.jsx', 'components/PlatformsTab.jsx']) assert.ok(!/type="password"|process\.env\.MODE/.test(read(`web/src/${f}`)), f);
 });
+
+test('the README does not describe a Mock / Live header toggle or say to switch to Live in the header (Real is not available; Live opens with SAL_LAB_MODE=live)', () => {
+  const r = read('README.md');
+  assert.doesNotMatch(r, /Mock \/ Live|header toggle switches|Switch to Live in the header/);
+  assert.match(r, /cannot switch to Live/);
+});
+
+test("code comments no longer describe a Real/Live outbound mode: docker-compose.yml, server/src/index.js, netguard.js and settings.js say what is true", () => {
+  for (const f of ['docker-compose.yml', 'server/src/index.js', 'server/src/netguard.js', 'server/src/settings.js']) assert.doesNotMatch(read(f), /Real mode's|one Real-mode outbound/, f);
+  assert.match(read('docker-compose.yml'), /Real is not available: this lab has no Real run mode/);
+  assert.match(read('server/src/index.js'), /Real is not available: this lab has no Real run mode/);
+});

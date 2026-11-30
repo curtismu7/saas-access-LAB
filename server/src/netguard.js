@@ -9,8 +9,8 @@ let active = null;
 
 export function installNetguard(allow = []) {
   if (active) return active;
-  // The allowlist is Real mode's ONE outbound host (the AI Gateway hostname from
-  // the shared settings). Empty by default: mock and live still make zero real
+  // The allowlist is the ONE outbound host, the AI Guard button's AI gateway hostname from
+  // the shared settings (there is no Real run mode). Empty by default: mock and live still make zero real
   // outbound calls. coding-agents-LAB's netguard is the reference for this shape.
   const allowed = new Set(allow.map((h) => String(h).toLowerCase()).filter(Boolean));
   const mayLeave = (h) => isLoopbackHost(h) || allowed.has(String(h).toLowerCase());

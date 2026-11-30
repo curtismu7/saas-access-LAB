@@ -10,7 +10,7 @@ import { createRunLog } from './runObs.js';
 // The one shared settings file (rulebook): ~/Development/.env, or STANDALONE_ENV. Optional; only this lab's own keys are taken; never printed.
 applySharedSettings();
 
-// Real mode's ONE allowed outbound is the AI Gateway hostname from the settings; everything else is refused.
+// The ONE allowed outbound is the AI Guard button's AI gateway hostname from the settings (CENTRAL_AGENT_A2A_URL); everything else is refused. Real is not available: this lab has no Real run mode.
 installNetguard(aiGuardConfig().host ? [aiGuardConfig().host] : []);
 
 const checks = await runChecks();
