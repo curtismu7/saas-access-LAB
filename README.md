@@ -97,7 +97,7 @@ Open http://localhost:7250/. Or in one step: `./scripts/run.sh` (installs and bu
 
 All standalone apps read one settings file, `~/Development/.env`, which must be mode 600. `STANDALONE_ENV` overrides its path. This lab needs none of it. It parses the file (`util.parseEnv`) and takes exactly one optional key; no other key from the file ever enters the server's environment:
 
-- `SAL_LAB_MODE` (optional): `mock` (default) or `live`, the mode the page opens in. The header toggle switches per visit. A bare `MODE` in the shared file is ignored, because it may belong to another app.
+- `SAL_LAB_MODE` (optional): `mock` (default) or `live`, the mode the page opens in. The header toggle cannot switch to Live (Real is not available), so Live opens only when this is `live`. A bare `MODE` in the shared file is ignored, because it may belong to another app.
 
 The shared file holds no `PORT`: the lab keeps its port default in code. Admin or worker credentials never belong in that file (they live in `~/.config/demo-kit/provisioning.json`), and this lab uses none. It holds no credential for any platform either. The doctor reports whether the file exists and its mode, and never prints a value.
 
@@ -120,7 +120,7 @@ Other variables: `VITE_PORT` (Vite dev server, default 7251, `npm run dev -w web
 
 ## Mock and live modes
 
-The header has a **Mock / Live** toggle on every page, and the modal the page opens on and the mode chip show the same mode (once per mode per browser session; Got it or Esc closes it). Mock reads tables generated from the engine (six scripted scenarios per vertical; a scenario picker on the Request tab) and is read-only: every write control is off and the API answers 409. Live drives this workspace's engine (one per vertical), keeps its requests, grants, receipts, platform state, outbox, audit trail and lab clock, and lets you edit the policies and the integrations.
+The header has a **Mock | Real** toggle on every page; Real is off with its reason, because this lab has no Real run mode, so the toggle cannot switch to Live. Live opens only when the lab starts with `SAL_LAB_MODE=live`. The modal the page opens on and the mode chip show the same mode (once per mode per browser session; Got it or Esc closes it). Mock reads tables generated from the engine (six scripted scenarios per vertical; a scenario picker on the Request tab) and is read-only: every write control is off and the API answers 409. Live drives this workspace's engine (one per vertical), keeps its requests, grants, receipts, platform state, outbox, audit trail and lab clock, and lets you edit the policies and the integrations.
 
 ## Run observability (rule 27)
 
@@ -166,7 +166,7 @@ On Node 26: 319 tests pass (247 server, 47 web, 25 scripts).
 - **The page says "Could not load the lab".** The server is not running, or it is on another port. Start it (`npm start`) and check `PORT`.
 - **Port is taken.** See "Ports, and what to do if the port is taken" above.
 - **`npm start` refuses to start.** Run `npm run doctor`; the first failing line says why (Node older than 26, a port outside 7250-7299, a drifting mock table).
-- **A button is greyed out.** Mock is read-only. Switch to Live in the header.
+- **A button is greyed out.** Mock is read-only. Live opens only when the lab starts with `SAL_LAB_MODE=live`; the header cannot switch to it.
 - **A request is refused.** The message names the reason (a duration that is not a whole number, a level above the policy, nobody eligible to approve). Nothing is created by a refused request.
 - **The mock table is out of date after an engine change.** Run `npm run mock-table`; the doctor and a test tell you when it drifts.
 

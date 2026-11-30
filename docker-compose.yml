@@ -15,7 +15,7 @@ services:
       SALAB_BIND: 0.0.0.0
       SAL_LAB_MODE: ${SAL_LAB_MODE:-mock}
       LAB_ALLOWED_HOSTS: ${LAB_ALLOWED_HOSTS:-saas-access-lab.local.ping-devops.com}
-    # Real mode's AI Gateway endpoint + bearer come from the shared settings file (rule 19/94).
+    # The shared settings file supplies SAL_LAB_MODE and, for the AI Guard button, the AI gateway endpoint + bearer (CENTRAL_AGENT_A2A_*). Real is not available: this lab has no Real run mode.
     env_file:
       - path: ${STANDALONE_ENV:-/Users/cmuir/Development/.env}
         required: false

@@ -163,7 +163,7 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
         if (overBounds(req.body) || overBounds(req.params)) return res.status(413).json({ error: 'payload_too_large', detail: TOO_BIG });
         const mode = modeOf(req.body.mode);
         if (!mode) return refusedBeforeRun({ error: 'bad_mode', detail: 'mode must be mock or live' });
-        if (mode === 'mock') return res.status(409).json({ error: 'mock_is_read_only', detail: 'Mock mode only reads tables: switch to Live to act' });
+        if (mode === 'mock') return res.status(409).json({ error: 'mock_is_read_only', detail: 'Mock mode only reads tables: acting needs the lab started in Live (SAL_LAB_MODE=live)' });
         if (!Object.keys(req.body).every((k) => ['mode', 'vertical', 'refusalsAs200', ...keys].includes(k))) return refusedBeforeRun({ error: 'unknown_field', detail: 'the body carries a field the lab does not take' });
         const vertical = verticalOf(req);
         const p = params(req);

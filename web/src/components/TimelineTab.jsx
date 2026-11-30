@@ -38,7 +38,7 @@ export default function TimelineTab({ story, mode, lab }) {
           <button type="button" disabled={off} onClick={() => move({ minutes: -15 })} data-testid="adv-back">Try going back 15 min (refused)</button>
           <button type="button" disabled={off} onClick={reap} data-testid="reap">Run the reaper now</button>
         </div>
-        {mode !== "live" && <p className="muted">Mock is read-only: the buttons are off. Switch to Live to move the clock.</p>}
+        {mode !== "live" && <p className="muted">Mock is read-only: the buttons are off. Moving the clock needs the lab started in Live (SAL_LAB_MODE=live).</p>}
         {message && <p className={message.ok ? "lesson" : "field-error"} role={message.ok ? "status" : "alert"} data-testid="clock-message">{visible(message.text)}</p>}
       </section>
       <section className="panel">

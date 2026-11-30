@@ -173,7 +173,7 @@ export default function App() {
           {error || lab.error ? null : !ready ? <p className="muted">Loading...</p> : (
             <>
               {mode === "mock" && lab.scenario && ["approvals", "timeline", "drift", "platforms"].includes(tab) && (
-                <p className="muted" data-testid="scenario-note">Showing the end of the scripted scenario "{lab.scenario.title}". Pick another on the Request tab, or switch to Live to act yourself.</p>
+                <p className="muted" data-testid="scenario-note">Showing the end of the scripted scenario "{lab.scenario.title}". Pick another on the Request tab. Acting yourself needs the lab started in Live (SAL_LAB_MODE=live).</p>
               )}
               {presenter && tab !== "talk" && (
                 <aside className="presenter-say" data-testid="presenter-say" aria-label="Talk track">

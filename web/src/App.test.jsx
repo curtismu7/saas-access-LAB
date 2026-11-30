@@ -241,6 +241,21 @@ describe("Mock mode: six scripted scenarios, read-only", () => {
     expect(seen.filter((s) => /\/api\/(requests|clock|reaper|drift|platforms|policies|integrations)/.test(s.url) && s.body).length).toBe(0);
   });
 
+  it("the Mock notes do not say the header can switch to Live; they say Live opens with SAL_LAB_MODE=live", async () => {
+    await mount();
+    await waitFor(() => expect(screen.getByTestId("preview-chain")).toBeInTheDocument(), T);
+    const stale = /switch to live/i;
+    const named = /SAL_LAB_MODE=live/;
+    const request = document.body.textContent;
+    expect(request).not.toMatch(stale); expect(request).toMatch(named);
+    for (const name of ["Approvals", "Timeline", "Drift"]) {
+      await tab(name);
+      const note = document.body.textContent;
+      expect(note).not.toMatch(stale); expect(note).toMatch(named);
+    }
+    expect(screen.getByTestId("scenario-note")).toHaveTextContent(/SAL_LAB_MODE=live/);
+  });
+
   it("the chain preview works in Mock without creating anything", async () => {
     await mount();
     await waitFor(() => expect(screen.getByTestId("preview-chain")).toHaveTextContent(/Needs 2 approval level/), T);

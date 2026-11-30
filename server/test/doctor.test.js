@@ -18,6 +18,7 @@ test('a port outside 7250-7299 fails, and a wildcard bind needs the opt-in', asy
 test('the mode must be mock or live; mock is the default; a bare MODE (another app\'s) is ignored', async () => {
   assert.equal((await runChecks({ env: { SAL_LAB_MODE: 'prod' } })).find((c) => c.id === 'mode').level, 'fail');
   assert.equal((await runChecks({ env: { SAL_LAB_MODE: 'live' } })).find((c) => c.id === 'mode').level, 'pass');
+  assert.doesNotMatch((await runChecks({ env: {} })).find((c) => c.id === 'mode').detail, /switches between mock and live/);
   const { modeFrom } = await import('../src/config.js');
   assert.equal(modeFrom({}), 'mock'); assert.equal(modeFrom({ MODE: 'live' }), 'mock'); assert.equal(modeFrom({ SAL_LAB_MODE: 'live' }), 'live');
   assert.throws(() => modeFrom({ SAL_LAB_MODE: 'prod' }), /not available/);

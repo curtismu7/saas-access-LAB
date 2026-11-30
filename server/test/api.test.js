@@ -47,7 +47,7 @@ test('Mock is read-only: every write is refused with 409 and changes nothing', a
       post(url, '/api/platforms/out-of-band', { ...body, change: {} }), post(url, '/api/platforms/sync', { ...body, change: {} }), put(url, '/api/policies/pol-incident', { ...body, policy: {} }),
       post(url, '/api/policies/pol-incident/retire', body), put(url, '/api/integrations', { ...body, integrations: {} }),
     ];
-    for (const r of await Promise.all(calls)) { assert.equal(r.status, 409); assert.equal((await r.json()).error, 'mock_is_read_only'); }
+    for (const r of await Promise.all(calls)) { assert.equal(r.status, 409); const j = await r.json(); assert.equal(j.error, 'mock_is_read_only'); assert.doesNotMatch(j.detail, /switch to live/i); assert.match(j.detail, /SAL_LAB_MODE=live/); }
     assert.equal((await json(await get(url, '/api/state?mode=live&vertical=finance'))).state.requests.length, 0);
   });
 });
