@@ -21,7 +21,7 @@ try {
   const { createApp, startHttpServer } = await load('server/src/app.js');
   const { createHealth } = await load('server/src/health.js');
   const health = createHealth({ runChecks: async () => [], intervalMs: 3_600_000 });
-  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health }) });
+  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health, liveEnabled: true }) });
   try {
     const base = url.replace(/\/$/, ''); const h = { 'content-type': 'application/json', origin: base, 'x-workspace': 'doctor' };
     const post = async (p, b) => (await fetch(base + p, { method: 'POST', headers: h, body: JSON.stringify({ mode: 'live', vertical: 'airlines', ...b }) })).json();

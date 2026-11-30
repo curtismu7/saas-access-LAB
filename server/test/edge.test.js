@@ -46,7 +46,7 @@ test('415: a charset other than utf-8 is a fixed 415 that echoes and logs nothin
 });
 
 test('the route table and the registered routes are the same set (25 routes, no extra, none missing)', () => {
-  const app = createApp({ health: createHealth({ runChecks: async () => [], intervalMs: 3_600_000 }) });
+  const app = createApp({ health: createHealth({ runChecks: async () => [], intervalMs: 3_600_000 }), liveEnabled: true });
   const apiLayer = app._router.stack.find((l) => l.name === 'router' && l.regexp.test('/api/state'));
   assert.ok(apiLayer, 'the /api router is mounted');
   const registered = new Set();
@@ -110,7 +110,7 @@ test('the response mask is the last layer: a route that forgot to clean its inpu
   const router = express.Router();
   router.get('/', (req, res) => res.json({ echoed: req.query.q, [`k ${secret}`]: [secret, { nested: `x ${secret}` }], hash: 'f'.repeat(64) }));
   router.get('/boom', (_req, _res, next) => next(new Error(`failed for ${secret}`)));
-  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health: { router, stop() {} } }) });
+  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health: { router, stop() {} }, liveEnabled: true }) });
   try {
     const r = await (await fetch(`${url}api/health?q=${encodeURIComponent(`use ${secret} now`)}`)).text();
     assert.ok(!r.includes(secret) && !r.includes('a1B2c3D4'), r);

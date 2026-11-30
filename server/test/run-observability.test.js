@@ -22,7 +22,7 @@ async function withLab(fn, { write, runLog } = {}) {
   const log = runLog || createRunLog({ write: write || ((s) => lines.push(s)) });
   const health = createHealth({ runChecks: async () => [], intervalMs: 3_600_000 });
   await health.ready;
-  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health, configFile: '/nonexistent/customer.config.json', runLog: log }) });
+  const { server, url } = await startHttpServer({ port: 0, host: '127.0.0.1', app: createApp({ health, configFile: '/nonexistent/customer.config.json', runLog: log, liveEnabled: true }) });
   const base = url.replace(/\/$/, '');
   const api = (ws = 'ws-a') => ({
     get: (p) => fetch(`${base}${p}`, { headers: { 'x-workspace': ws } }),

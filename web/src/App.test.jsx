@@ -19,7 +19,7 @@ let override = () => null; // a test may answer a request itself
 let pending = 0;            // requests that have started and not yet answered
 beforeAll(async () => {
   const health = createHealth({ runChecks: async () => [], intervalMs: 3_600_000 });
-  ({ server, url: base } = await startHttpServer({ port: 0, host: "127.0.0.1", app: createApp({ health, configFile: "/nonexistent/customer.config.json" }) }));
+  ({ server, url: base } = await startHttpServer({ port: 0, host: "127.0.0.1", app: createApp({ health, configFile: "/nonexistent/customer.config.json", liveEnabled: true }) }));
   base = base.replace(/\/$/, "");
   globalThis.fetch = async (u, init = {}) => {
     const url = typeof u === "string" && u.startsWith("/") ? `${base}${u}` : u;
@@ -164,6 +164,41 @@ describe("shell", () => {
     expect(modeSelect).toHaveValue("mock"); // a disabled option cannot be chosen
     expect(screen.getByTestId("mode")).toHaveTextContent("Mock");
     expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+  });
+
+  it("a saved Live choice is ignored when /api/info says Live is not enabled: the page opens in Mock, the saved value is overwritten, and no Live call is made", async () => {
+    override = (url) => (/\/api\/info$/.test(url)
+      ? realFetch(url, { headers: { origin: base } }).then(async (r) => new Response(JSON.stringify({ ...(await r.json()), liveEnabled: false, mode: "mock" }), { status: 200, headers: { "content-type": "application/json" } }))
+      : null);
+    try { window.localStorage.setItem("sal.mode", "live"); } catch { /* ignore */ }
+    render(<App />);
+    await screen.findByTestId("scenarios", {}, T);
+    await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T);
+    expect(screen.getByTestId("mode-modal")).toHaveAttribute("data-mode", "mock");
+    expect(screen.getByTestId("submit-request")).toBeDisabled(); // Mock is read-only
+    expect(window.localStorage.getItem("sal.mode")).toBe("mock");
+    await settled();
+    expect(seen.some((x) => /mode=live/.test(x.url) || x.body.includes('"mode":"live"'))).toBe(false);
+  });
+
+  it("with Live enabled by the server, a saved Live choice still opens Live", async () => {
+    await live();
+    expect(screen.getByTestId("mode")).toHaveTextContent("Live");
+    expect(window.localStorage.getItem("sal.mode")).toBe("live");
+  });
+
+  it("the Mock page shows no gateway-check card or button (this lab can never run it), and the AI Guard button is still there", async () => {
+    await mount();
+    const real = (await waitFor(() => screen.getByTestId("mode-select"), T)).querySelector('option[value="real"]');
+    await waitFor(() => expect(real).toBeDisabled(), T); // /api/mode has answered: Real is not available
+    for (const t of TABS) {
+      await tab(t.label);
+      expect(screen.queryByRole("button", { name: /Run the gateway check/ })).toBeNull();
+      expect(document.querySelector(".pcard")).toBeNull();
+    }
+    await tab("Request");
+    expect(await screen.findByTestId("privilege-check")).toBeInTheDocument(); // the AI Guard card
+    expect(screen.getByRole("button", { name: /AI Guard/i })).toBeInTheDocument();
   });
 
   it("with a gateway door configured, Real is still off and pressing it does nothing: the lab has no Real run mode", async () => {
