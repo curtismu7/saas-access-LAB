@@ -9,7 +9,7 @@ import { hostCheck, sameOriginWrites } from './safety.js';
 import { buildMethodTable, charsetProblem, isPageAddress, methodNotAllowed } from './shared/hygiene.js';
 import { createHealth } from './health.js';
 import { loadCast, verticalFrom } from './cast.js';
-import { defaultMode, modeOf } from './config.js';
+import { defaultMode, modeFrom, modeOf } from './config.js';
 import { buildStory } from './story.js';
 import { DIAGRAM_NAMES, buildDiagram } from './diagramData.js';
 import { InputError } from './errors.js';
@@ -59,7 +59,7 @@ export const ROUTES = {
 };
 const METHODS = buildMethodTable(ROUTES);
 
-export function createApp({ health = createHealth(), configFile = CONFIG, workspaces = createWorkspaces(), table = MOCK_TABLE, webDist = WEB_DIST, runLog = createRunLog() } = {}) {
+export function createApp({ health = createHealth(), configFile = CONFIG, workspaces = createWorkspaces(), table = MOCK_TABLE, webDist = WEB_DIST, runLog = createRunLog(), liveEnabled = modeFrom(process.env) === 'live' } = {}) {
   const app = express();
   app.disable('x-powered-by');
   // 0. The response mask, first of all: everything that leaves through res.json (hops, echo, state, audit, errors) is passed through maskDeep, values AND object
@@ -87,13 +87,17 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
   //    Only the routes that use a workspace take this middleware; the slot itself is created later, by the engine call of a write.
   const workspace = (req, res, next) => { const id = workspaceFrom(req); if (!id) return res.status(400).json({ error: 'bad_workspace' }); req.workspaceId = id; return next(); };
   const bodyOf = (req) => (isObj(req.body) ? req.body : {});
+  // Live (the engine acts on the visitor's requests) opens only when the process started with SAL_LAB_MODE=live, read once here. Any other process answers
+  // a request for mode=live (query or body) with this 409, so a saved browser choice or a hand-made request cannot reach it.
+  const LIVE_OFF = { error: 'live_not_enabled', message: 'Live is not enabled in this lab: it opens only when the lab is started with SAL_LAB_MODE=live. Mock works.' };
+  const liveRefused = (mode, res) => (mode === 'live' && !liveEnabled ? res.status(409).json(LIVE_OFF) : null);
 
   api.get('/story', (req, res) => { noStore(res); res.json(buildStory(castFor(req), verticalOf(req))); });
   api.get('/diagram', (req, res) => { noStore(res); res.json(buildDiagram(castFor(req), DIAGRAM_NAMES.includes(req.query.name) ? req.query.name : DIAGRAM_NAMES[0])); });
   api.get('/info', (_req, res) => {
     noStore(res);
     res.json({
-      mode: defaultMode(), modes: ['mock', 'live'], simulated: true, release: '2026-11-02', unverified: true,
+      mode: defaultMode(), modes: ['mock', 'live'], liveEnabled, simulated: true, release: '2026-11-02', unverified: true,
       version: (() => { try { return JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version || null; } catch { return null; } })(),
     });
   });
@@ -118,6 +122,7 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
     const id = req.workspaceId;
     noStore(res);
     const mode = modeOf(req.query.mode); if (!mode) return res.status(400).json({ error: 'bad_mode', detail: 'mode must be mock or live' });
+    if (liveRefused(mode, res)) return;
     const vertical = verticalOf(req);
     if (mode === 'mock') return res.json({ mode, vertical, workspace: id, ...mockState(table, vertical, req.query.scenario) });
     return res.json({ mode, vertical, workspace: id, state: liveState(id, workspaces, vertical, castFor(req)) });
@@ -129,6 +134,7 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
     noStore(res);
     try {
       const mode = modeOf(req.query.mode); if (!mode) return res.status(400).json({ error: 'bad_mode', detail: 'mode must be mock or live' });
+      if (liveRefused(mode, res)) return;
       const vertical = verticalOf(req);
       if (mode === 'mock') {
         const v = table.verticals[vertical];
@@ -146,6 +152,7 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
     if (overBounds(req.body)) return res.status(413).json({ error: 'payload_too_large', detail: TOO_BIG });
     const body = bodyOf(req);
     const mode = modeOf(body.mode); if (!mode) return res.status(400).json({ error: 'bad_mode', detail: 'mode must be mock or live' });
+    if (liveRefused(mode, res)) return;
     const e = mode === 'mock' ? new Engine(castFor(req)) : workspaces.engine(id, verticalOf(req), castFor(req));
     return res.json({ workspace: id, mode, preview: e.preview(body.request) });
   });
@@ -163,6 +170,7 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
         if (overBounds(req.body) || overBounds(req.params)) return res.status(413).json({ error: 'payload_too_large', detail: TOO_BIG });
         const mode = modeOf(req.body.mode);
         if (!mode) return refusedBeforeRun({ error: 'bad_mode', detail: 'mode must be mock or live' });
+        if (liveRefused(mode, res)) return;
         if (mode === 'mock') return res.status(409).json({ error: 'mock_is_read_only', detail: 'Mock mode only reads tables: acting needs the lab started in Live (SAL_LAB_MODE=live)' });
         if (!Object.keys(req.body).every((k) => ['mode', 'vertical', 'refusalsAs200', ...keys].includes(k))) return refusedBeforeRun({ error: 'unknown_field', detail: 'the body carries a field the lab does not take' });
         const vertical = verticalOf(req);

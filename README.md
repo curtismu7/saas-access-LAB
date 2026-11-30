@@ -97,7 +97,7 @@ Open http://localhost:7250/. Or in one step: `./scripts/run.sh` (installs and bu
 
 All standalone apps read one settings file, `~/Development/.env`, which must be mode 600. `STANDALONE_ENV` overrides its path. This lab needs none of it. It parses the file (`util.parseEnv`) and takes exactly one optional key; no other key from the file ever enters the server's environment:
 
-- `SAL_LAB_MODE` (optional): `mock` (default) or `live`, the mode the page opens in. The header toggle cannot switch to Live (Real is not available), so Live opens only when this is `live`. A bare `MODE` in the shared file is ignored, because it may belong to another app.
+- `SAL_LAB_MODE` (optional): `mock` (default) or `live`, the mode the page opens in. The header toggle cannot switch to Live (Real is not available), so Live opens only when this is `live`: without it, a request for `mode=live` (state, run panel, preview or any write) is refused `409 live_not_enabled`, and a saved browser choice of Live is ignored (the page opens in Mock). A bare `MODE` in the shared file is ignored, because it may belong to another app.
 
 The shared file holds no `PORT`: the lab keeps its port default in code. Admin or worker credentials never belong in that file (they live in `~/.config/demo-kit/provisioning.json`), and this lab uses none. It holds no credential for any platform either. The doctor reports whether the file exists and its mode, and never prints a value.
 
@@ -186,6 +186,6 @@ No SE k8s build (deferred by the owner, 2026-10-31). Catalog id D104 (assigned 2
 
 The served app has no Real run mode. `GET /api/mode` always answers `source: "mock"` with `realAvailable: false`, `POST /api/mode` with `{"source":"real"}` is refused with `409 real_not_available`, and the Real option in the top menu is off with that reason. Nothing in the served app reads `SAL_GW_URL`, `SAL_GW_APPS` or `SAL_GW_KEY_<NAME>` or calls a PingOne Privilege gateway, whether or not they are set. The page's own "Live" mode is the lab's local engine (`SAL_LAB_MODE=live`), which is still a simulation.
 
-`POST /api/gateway-check` is gated the same way: it answers `409 {error:'mock_mode'}` before any settings read or network access, even if the host of `SAL_GW_URL` is one netguard admits (`server/test/gateway-gate.test.js`). The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the page never makes this call. The only real call the lab can make is the AI Guard button, described at the top.
+`POST /api/gateway-check` is gated the same way: it answers `409 {error:'mock_mode'}` before any settings read or network access, even if the host of `SAL_GW_URL` is one netguard admits (`server/test/gateway-gate.test.js`). The page does not render the gateway-check card or its button unless `GET /api/mode` says Real is available, which it never does here, so the page never makes this call. The only real call the lab can make is the AI Guard button, described at the top.
 
 The code for a gateway hop (an agent access key from the shared settings file calling a live Privilege gateway app: `tools/list`, then one refused `tools/call`) exists in `server/src/gatewayReal.js`, but no route of the served app uses it today.

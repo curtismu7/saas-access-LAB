@@ -33,7 +33,7 @@ export const TABS = [
 // own claim tag (ClaimTag). Both lines also say the platforms are the lab's own models, and name the one thing that is not simulated:
 // the AI Guard button on the Request tab (POST /api/privilege-check) posts a fixed sample request (DEFAULT_TEXT in PrivilegeCheck, not shown
 // on the page) plus the CENTRAL_AGENT_A2A_BEARER token to the tenant's AI gateway in either mode when CENTRAL_AGENT_A2A_* is set, and that
-// verdict is real. The gateway-check card is not named: it reads info.realAvailable, which /api/info does not return, so it never calls the
+// verdict is real. The gateway-check card is not named: it is not rendered unless /api/mode says Real is available (never here), so it never calls the
 // gateway. The modal shows nothing (mode null) until the mode is known, so it never claims one before it knows.
 const AI_GUARD_LINE = "Exception: the AI Guard button sends a fixed sample request and a real token to the tenant's AI gateway when configured; that verdict is real.";
 const CLAIM_LINE = "Product claims are Ping release claims, UNVERIFIED on our tenant.";
@@ -79,7 +79,16 @@ export default function App() {
     try { localStorage.setItem(FONT_KEY, fontStep); } catch { /* not remembered */ }
   }, [fontStep]);
 
-  useEffect(() => { getJson("/api/info").then((i) => { setInfoOk(true); setModeState((m) => m || savedMode() || i.mode); }, () => setModeState((m) => m || savedMode() || "mock")); }, []);
+  // The server is the authority on Live: a saved "live" is honoured only when /api/info says Live is enabled (the lab started with SAL_LAB_MODE=live).
+  // Otherwise the page opens in Mock and the saved value is overwritten, so the server's 409 live_not_enabled is never what the visitor meets.
+  useEffect(() => {
+    getJson("/api/info").then((i) => {
+      setInfoOk(true);
+      const liveOk = i.liveEnabled === true;
+      if (!liveOk && savedMode() === "live") { try { window.localStorage.setItem(MODE_KEY, "mock"); } catch { /* storage blocked */ } }
+      setModeState((m) => m || (liveOk ? savedMode() || i.mode : "mock"));
+    }, () => setModeState((m) => m || savedMode() || "mock"));
+  }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { if (live) { setStory(j); setError(null); } }, (e) => { if (live) setError(e.message); });
@@ -185,9 +194,10 @@ export default function App() {
               {tab === "request" && <PrivilegeCheck />}
               {/* one primary per view state: tabs with their own action (request/approvals/timeline/drift) keep
                   it; tabs with none (diagram/platforms/talk/live) make the gateway check the primary */}
-              {tab === "diagram" || tab === "platforms" || tab === "talk" || tab === "live"
+              {/* the card and its button are shown only where the lab can run the check: /api/mode says Real is available (it never does here) */}
+              {modeInfo?.realAvailable === true && (tab === "diagram" || tab === "platforms" || tab === "talk" || tab === "live"
                 ? <GatewayCheck primaryRetry />
-                : <GatewayCheck />}
+                : <GatewayCheck />)}
               {tab === "approvals" && <ApprovalsTab {...props} />}
               {tab === "timeline" && <TimelineTab {...props} />}
               {tab === "drift" && <DriftTab key={vertical} {...props} />}
