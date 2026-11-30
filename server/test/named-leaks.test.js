@@ -79,7 +79,7 @@ test('four rounds of percent-encoding are undone: as text, as a value and key of
     const a = await (await post(url, '/api/requests', live({ request: spec({ policyId: 'pol-incident', reason: t }) }), ws)).text();
     const k = await (await post(url, '/api/requests', live({ request: { ...spec(), [t]: 1 } }), ws)).text();
     const p = await (await post(url, `/api/requests/${t}/cancel`, live({ by: C.castEngineer }), ws)).text();
-    const s = await (await rawHttp(`${url}/api/state?mode=live`, { headers: { host: new URL(url).host, 'x-workspace': 'w-named-4x' } })).text;
+    const s = await (await rawHttp(`${url}/api/state?mode=live&vertical=finance`, { headers: { host: new URL(url).host, 'x-workspace': 'w-named-4x' } })).text;
     for (const x of [a, k, p, s]) assert.ok(!x.includes(PROBE), x.slice(0, 200));
   });
 });

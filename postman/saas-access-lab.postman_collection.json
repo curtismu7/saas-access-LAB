@@ -136,7 +136,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mode\": \"mock\",\n  \"request\": {\n    \"requestedBy\": \"priya.nair\",\n    \"subjectKind\": \"human\",\n    \"subjectId\": \"omar.reyes\",\n    \"platform\": \"github\",\n    \"resource\": \"gh-repo-core\",\n    \"level\": \"read\",\n    \"durationMin\": 30,\n    \"policyId\": \"pol-code-read\",\n    \"reason\": \"incident coverage\"\n  }\n}",
+              "raw": "{\n  \"mode\": \"mock\",\n  \"request\": {\n    \"requestedBy\": \"dana.olsen\",\n    \"subjectKind\": \"human\",\n    \"subjectId\": \"bob.reyes\",\n    \"platform\": \"github\",\n    \"resource\": \"gh-repo-core\",\n    \"level\": \"read\",\n    \"durationMin\": 30,\n    \"policyId\": \"pol-code-read\",\n    \"reason\": \"incident coverage\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -179,7 +179,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mode\": \"mock\",\n  \"request\": {\n    \"requestedBy\": \"maya.chen\",\n    \"subjectKind\": \"human\",\n    \"subjectId\": \"omar.reyes\",\n    \"platform\": \"github\",\n    \"resource\": \"gh-repo-core\",\n    \"level\": \"read\",\n    \"durationMin\": 30,\n    \"policyId\": \"pol-code-read\",\n    \"reason\": \"incident\"\n  }\n}",
+              "raw": "{\n  \"mode\": \"mock\",\n  \"request\": {\n    \"requestedBy\": \"alice.chen\",\n    \"subjectKind\": \"human\",\n    \"subjectId\": \"bob.reyes\",\n    \"platform\": \"github\",\n    \"resource\": \"gh-repo-core\",\n    \"level\": \"read\",\n    \"durationMin\": 30,\n    \"policyId\": \"pol-code-read\",\n    \"reason\": \"incident\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -222,7 +222,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"mode\": \"mock\",\n  \"request\": {\n    \"requestedBy\": \"priya.nair\",\n    \"subjectKind\": \"human\",\n    \"subjectId\": \"omar.reyes\",\n    \"platform\": \"github\",\n    \"resource\": \"payments-api\",\n    \"level\": \"read\",\n    \"durationMin\": 30,\n    \"policyId\": \"pol-code-read\",\n    \"reason\": \"incident\"\n  }\n}",
+              "raw": "{\n  \"mode\": \"mock\",\n  \"request\": {\n    \"requestedBy\": \"dana.olsen\",\n    \"subjectKind\": \"human\",\n    \"subjectId\": \"bob.reyes\",\n    \"platform\": \"github\",\n    \"resource\": \"fare-payments-api\",\n    \"level\": \"read\",\n    \"durationMin\": 30,\n    \"policyId\": \"pol-code-read\",\n    \"reason\": \"incident\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -312,7 +312,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"text\": \"grant omar.reyes read on payments-api for an incident\"\n}",
+              "raw": "{\n  \"text\": \"grant bob.reyes read on fare-payments-api for an incident\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -58,9 +58,10 @@ const tabFromHash = () => { const h = window.location.hash.replace("#", ""); ret
 const savedMode = () => { try { const m = window.localStorage.getItem(MODE_KEY); return m === "live" || m === "mock" ? m : null; } catch { return null; } };
 
 export default function App() {
-  const [vertical, setVertical] = useState("finance");
+  const [vertical, setVertical] = useState("airlines");
   const [story, setStory] = useState(null);
   const [mode, setModeState] = useState(null);
+  const [infoOk, setInfoOk] = useState(false); // the modal names a mode only when /api/info answered; a saved or fallback mode is not a known one
   const [scenarioId, setScenarioId] = useState(null);
   const [error, setError] = useState(null);
   const [tab, setTab] = useState(tabFromHash());
@@ -78,7 +79,7 @@ export default function App() {
     try { localStorage.setItem(FONT_KEY, fontStep); } catch { /* not remembered */ }
   }, [fontStep]);
 
-  useEffect(() => { getJson("/api/info").then((i) => setModeState((m) => m || savedMode() || i.mode), () => setModeState((m) => m || savedMode() || "mock")); }, []);
+  useEffect(() => { getJson("/api/info").then((i) => { setInfoOk(true); setModeState((m) => m || savedMode() || i.mode); }, () => setModeState((m) => m || savedMode() || "mock")); }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped
     getJson(`/api/story?vertical=${encodeURIComponent(vertical)}`).then((j) => { if (live) { setStory(j); setError(null); } }, (e) => { if (live) setError(e.message); });
@@ -151,7 +152,7 @@ export default function App() {
         <TopMenu
           postman={{ repo: "curtismu7/saas-access-LAB", slug: "saas-access-lab" }}
           mode={{ value: mode === "live" ? "real" : "mock", onChange: switchMode, realAvailable: modeInfo ? modeInfo.realAvailable !== false : null, realHint: modeInfo?.realReason }}
-          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["finance"] }}
+          vertical={{ value: vertical, onChange: setVertical, options: story ? story.verticals : ["airlines"] }}
           theme={{ value: theme, onChange: pickTheme }}
           fontSize={{ value: fontStep, onChange: setFontStep }}
           present={{ active: presenter, onToggle: () => setPresenter((v) => !v), label: "Presenter (P)" }}
@@ -191,14 +192,14 @@ export default function App() {
               {tab === "timeline" && <TimelineTab {...props} />}
               {tab === "drift" && <DriftTab key={vertical} {...props} />}
               {tab === "platforms" && <PlatformsTab {...props} />}
-              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} />}
+              {tab === "diagram" && <DiagramTab vertical={vertical} resetSignal={resetSignal} last={lab.last} />}
               {tab === "talk" && <TalkTrack talk={story.talkTrack} />}
               {mode === "live" && ["request", "approvals", "timeline", "drift", "platforms"].includes(tab) && <LastAction last={lab.last} />}
             </>
           )}
         </div>
       </main>
-      <ModeModal mode={mode && !(error || lab.error) ? (mode === "live" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="sal-mode" />
+      <ModeModal mode={mode && infoOk && !(error || lab.error) ? (mode === "live" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="sal-mode" />
 
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={story?.talkTrack ?? []} />
     </div>

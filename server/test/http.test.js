@@ -122,7 +122,18 @@ test('F: a credential-looking workspace id is a 400 bad_workspace on every endpo
 
 // ---- bounds: literal numbers, N accepted and N+1 refused whole
 const rem = (url, findingId, ws) => post(url, '/api/drift/remediate', live({ findingId }), ws);
-const snap = async (url, ws) => JSON.stringify((await (await get(url, '/api/state?mode=live', ws)).json()).state);
+const snap = async (url, ws) => JSON.stringify((await (await get(url, '/api/state?mode=live&vertical=finance', ws)).json()).state);
+
+test('control: the state reads in the leak and refusal tests see the engine their writes land in (a read of another vertical is empty and would make them pass vacuously)', async () => {
+  await withServer(async (url) => {
+    const ws = { 'x-workspace': 'ctl-vertical' };
+    const before = await snap(url, ws);
+    assert.equal((await post(url, '/api/requests', live({ request: spec() }), ws)).status, 200);
+    assert.notEqual(await snap(url, ws), before, 'snap changes when a finance write lands');
+    assert.equal((await (await get(url, '/api/state?mode=live&vertical=finance', ws)).json()).state.requests.length, 1);
+    assert.equal((await (await get(url, '/api/state?mode=live', ws)).json()).state.requests.length, 0, 'the default (airlines) engine did not see it');
+  });
+});
 
 test('bounds: a text of 400 characters is taken, 401 is refused whole with a 413 that echoes nothing', async () => {
   await withServer(async (url) => {

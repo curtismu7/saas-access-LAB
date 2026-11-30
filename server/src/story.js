@@ -1,4 +1,4 @@
-import { fillDeep, VERTICALS } from './cast.js';
+import { DEFAULT_VERTICAL, fillDeep, VERTICALS } from './cast.js';
 import { BANNER, CLAIMS, CLAIM_LABEL, FIELD_SOURCES, FIELD_SOURCE_NAMES, INTRO, LIMITS_TEXT, NOT_DEMONSTRATED, RELEASE, TALK_TRACK, TITLE, WHY } from './data.js';
 import { PLATFORMS, RESOURCES, ROLES, ROLE_TEXT } from './catalog.js';
 import { EDITABLE_FIELDS, LIMITS as POLICY_LIMITS } from './policies.js';
@@ -23,7 +23,7 @@ export function buildStory(cast, vertical) {
 
 // docs/talk-track.md is generated from the same data the UI reads (`npm run talk-track`); a test fails if they drift.
 export function renderTalkTrackMarkdown(cast) {
-  const s = buildStory(cast, 'finance');
+  const s = buildStory(cast, DEFAULT_VERTICAL);
   const parts = ['# Talk track', '', '<!-- Generated from server/src/data.js by `npm run talk-track`. Do not edit by hand. -->', '', `> ${s.claimLabel}: every product claim here comes from the Ping ID4AI Workforce H2 2026 deck, slides 35 and 51 (release ${s.release}).`, ''];
   for (const t of s.talkTrack) parts.push(`## ${t.title}`, '', t.say, '');
   parts.push('## The six scripted scenarios (Mock mode)', '');

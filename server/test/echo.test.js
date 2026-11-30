@@ -41,6 +41,7 @@ test('typing every credential shape into every field of every endpoint never ech
       const texts = [];
       for (const [m, p, b] of bodies) { const r = await (m === 'PUT' ? put : post)(url, p, b); texts.push(`${m} ${r.status} ${await r.text()} ${[...r.headers.values()].join(' ')}`); }
       for (const g of gets) { const r = await get(url, g); texts.push(`GET ${r.status} ${await r.text()} ${[...r.headers.values()].join(' ')}`); }
+      await post(url, '/api/requests', live({ request: spec({ reason: v }) })); // written last (the sweep above resets), so the state read afterwards sees a stored payload
       for (const hv of [v, `a ${v}`]) { const r = await get(url, '/api/state?mode=live', { 'x-workspace': hv.slice(0, 40).replace(/[^\x20-\x7e]/g, '?') }); texts.push(`H ${r.status} ${await r.text()}`); }
       return texts.join('\n');
     };
@@ -50,8 +51,9 @@ test('typing every credential shape into every field of every endpoint never ech
         const text = await sweep(name, n.raw);
         assert.ok(!text.includes(n.probe), `${name}: the raw value is absent from every answer: ${text.split('\n').filter((l) => l.includes(n.probe)).map((l) => l.slice(0, 160)).join(' | ')}`);
         // the live state afterwards (receipts, hops, outbox, audit) is clean too
-        const state = JSON.stringify(await (await get(url, '/api/state?mode=live')).json());
+        const state = JSON.stringify(await (await get(url, '/api/state?mode=live&vertical=finance')).json());
         assert.ok(!state.includes(n.probe), `${name}: absent from the state`);
+        assert.notEqual(state, JSON.stringify(await (await get(url, '/api/state?mode=live')).json()), `${name}: control, the state read is the finance engine the sweep wrote to, not the default vertical's`);
       }
     } finally { process.stdout.write = realOut; process.stderr.write = realErr; console.log = origLog; console.error = origErr; }
   });

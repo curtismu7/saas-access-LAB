@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CAST } from '../server/src/cast.js';
+import { DEFAULT_CAST, DEFAULT_VERTICAL } from '../server/src/cast.js';
 import { buildStory } from '../server/src/story.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,7 +12,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 const UNV = 'Ping release claim, UNVERIFIED on our tenant.';
 
 export function buildPack() {
-  const story = buildStory(DEFAULT_CAST, 'finance');
+  const story = buildStory(DEFAULT_CAST, DEFAULT_VERTICAL);
   const sid = (n) => `S${String(n).padStart(2, '0')}`;
   const terms = {
     'warehouse-role': ['jit-access', 'approval-chain', 'reaper'], 'self-approval': ['self-approval', 'approval-chain'], 'auto-approve': ['auto-approval', 'jit-access', 'reaper'],

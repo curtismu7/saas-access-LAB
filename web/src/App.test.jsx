@@ -12,7 +12,7 @@ import { setJsonView } from "./components/JsonPane";
 import { visible } from "./safeText";
 import { forgetWorkspace } from "./workspace";
 
-const C = VERTICALS.finance;
+const C = VERTICALS.airlines;
 let server; let base; const realFetch = globalThis.fetch; let seen = [];
 let delay = () => 0;
 let override = () => null; // a test may answer a request itself
@@ -119,6 +119,15 @@ describe("shell", () => {
     render(<App />);
     expect(await screen.findByRole("alert", {}, T)).toHaveTextContent(/Could not load the lab/);
     expect(await screen.findByTestId("mode", {}, T)).toHaveTextContent("Mock"); // the mode is known, so without the guard the modal would be open
+    expect(screen.queryByTestId("mode-modal")).toBeNull();
+  });
+
+  it("when /api/info fails but the story loads, the modal names no mode, not MOCK and not a stale saved REAL", async () => {
+    try { window.localStorage.setItem("sal.mode", "live"); } catch { /* ignore */ }
+    override = (url) => (/\/api\/info$/.test(url) ? new Response("{}", { status: 500, headers: { "content-type": "application/json" } }) : null);
+    render(<App />);
+    expect(await screen.findByTestId("mode", {}, T)).toBeInTheDocument(); // the page has settled on a (saved) mode and the story has loaded
+    await settled();
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
@@ -606,6 +615,24 @@ describe("the other tabs", () => {
     expect(t).toHaveTextContent(/Why it matters: SaaS Access Management/);
     expect(t).toHaveTextContent(/Ping claims, unverified on our tenant/);
     expect(t).toHaveTextContent(/Challenge:.*Technical:.*Business:/);
+  });
+
+  it("a fresh page defaults to the airlines pack: AirGuard Airlines in the story, the talk track, and no other pack's brand, repository or engineer", async () => {
+    await mount();
+    expect(screen.getByTestId("vertical-select")).toHaveValue("airlines");
+    await tab("Talk track");
+    await waitFor(() => expect(wholePageText()).toContain("AirGuard Airlines"), T);
+    await settled();
+    const text = wholePageText();
+    for (const other of ["finance", "health", "retail"]) for (const v of [VERTICALS[other].castBrand, VERTICALS[other].castRepo, VERTICALS[other].castEngineer]) expect(text).not.toContain(v);
+  });
+
+  it("the default page's intro names AirGuard Airlines (no tab opened); another pack's intro names its own brand", async () => {
+    await mount();
+    await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(/AirGuard Airlines sees this on every platform/), T);
+    await userEvent.selectOptions(screen.getByTestId("vertical-select"), "health");
+    await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(/Contoso Health sees this on every platform/), T);
+    expect(document.querySelector(".head__intro")).not.toHaveTextContent("AirGuard");
   });
 
   it("the vertical switch reloads the cast: names change in the story, the roster and the form", async () => {

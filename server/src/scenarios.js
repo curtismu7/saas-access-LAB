@@ -1,7 +1,7 @@
 // Scripted scenarios: data (with names from the cast) run through the real engine. The Mock tables are generated from this by
 // `npm run mock-table`, so Mock cannot show anything the engine would not do (a doctor check and a test fail on drift).
 import { Engine } from './engine.js';
-import { VERTICALS } from './cast.js';
+import { DEFAULT_VERTICAL, VERTICALS } from './cast.js';
 import { perform } from './actions.js';
 
 const req = (c, o) => ({ op: 'request', params: { requestedBy: c.castEngineer, subjectKind: 'human', subjectId: c.castEngineer, ...o } });
@@ -87,7 +87,7 @@ export const EXPECTED = {
   'agent-and-human': ['ok', 'ok', 'ok', 'ok', 'ok'],
   drift: ['ok', 'ok', 'ok', 'ok', 'ok'],
 };
-export const SCENARIO_IDS = scenarioList(VERTICALS.finance).map((s) => s.id);
+export const SCENARIO_IDS = scenarioList(VERTICALS[DEFAULT_VERTICAL]).map((s) => s.id);
 
 export function runScenario(cast, sc) {
   const e = new Engine(cast);

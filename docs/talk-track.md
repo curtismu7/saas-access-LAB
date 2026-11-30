@@ -6,15 +6,15 @@
 
 ## Start with the problem
 
-Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. Audit findings on standing access stall the review. (Ping's challenge text, slide 51. Fabrikam Bank sees this on every platform its engineers use.)
+Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. Audit findings on standing access stall the review. (Ping's challenge text, slide 51. AirGuard Airlines sees this on every platform its engineers use.)
 
 ## Request: pick a platform, a level and a window
 
-On the Request tab maya.chen picks GitHub, Snowflake or any of the six platforms, a level, a duration and a reason. The lab shows the approval chain before anything is created: who is routed to at each level, and who is not allowed to act.
+On the Request tab alice.chen picks GitHub, Snowflake or any of the six platforms, a level, a duration and a reason. The lab shows the approval chain before anything is created: who is routed to at each level, and who is not allowed to act.
 
 ## Approve: the right person, never the requester
 
-The request is routed automatically: the manager, the owner of the resource, the security group or the data owner. lee.park cannot approve their own request, an agent cannot approve anything, and an expired request cannot be approved. Approvers act from Slack or Mattermost; Teams, Jira and ServiceNow only receive notifications and tickets.
+The request is routed automatically: the manager, the owner of the resource, the security group or the data owner. dave.okoro cannot approve their own request, an agent cannot approve anything, and an expired request cannot be approved. Approvers act from Slack or Mattermost; Teams, Jira and ServiceNow only receive notifications and tickets.
 
 ## Time-bound by construction
 
@@ -30,7 +30,7 @@ Press "someone grants access by hand" and then reconcile. The finding names the 
 
 ## One model for people and agents
 
-An engineer asking for a warehouse role and an agent asking for a peer's capability are the same decision, recorded the same way, in one audit trail. The only difference is the subject. refund-assistant is an agent; omar.reyes is its custodian.
+An engineer asking for a warehouse role and an agent asking for a peer's capability are the same decision, recorded the same way, in one audit trail. The only difference is the subject. rebooking-specialist is an agent; bob.reyes is its custodian.
 
 ## Why it matters: SaaS Access Management (slide 51)
 
@@ -43,7 +43,7 @@ This is a simulation of Ping's release claims, which are unverified on our tenan
 ## The six scripted scenarios (Mock mode)
 
 1. **An engineer asks for a warehouse role.** Two approval levels route to the data owner and then to the security group; every grant carries an expiry; the reaper removes the role when the window closes.
-2. **Self-approval is refused.** lee.park asks for access during a payments settlement incident and tries to approve their own request. The lab refuses, and says why. A colleague in the security group approves.
+2. **Self-approval is refused.** dave.okoro asks for access during a schedule-disruption incident and tries to approve their own request. The lab refuses, and says why. A colleague in the security group approves.
 3. **Low-risk access is approved by policy.** Read access for up to two hours is approved by the policy itself, recorded as such, and still removed on time.
 4. **Two policies grant the same access.** A routine write grant and an incident grant overlap on the same repository. When the shorter one ends, the access stays, because the other policy still grants it. It goes only when the last reference does.
 5. **An agent and an engineer, one model.** An agent asks for a Unity Catalog privilege and an engineer asks for the same one. Same policy, same approval, same receipt, one audit trail: the only difference is the subject.

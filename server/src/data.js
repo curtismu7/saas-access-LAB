@@ -3,7 +3,7 @@
 export const TITLE = 'SaaS Access LAB';
 export const RELEASE = '2026-11-02';
 export const CLAIM_LABEL = 'Ping release claim, UNVERIFIED on our tenant';
-export const INTRO = 'Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. The claim: access to the systems engineers use is requested, approved, time-bound and removed automatically, with a receipt for every grant, across six platforms, for people and for agents alike. Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35).';
+export const INTRO = 'Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. {{castBrand}} sees this on every platform its engineers use. The claim: access to the systems engineers use is requested, approved, time-bound and removed automatically, with a receipt for every grant, across six platforms, for people and for agents alike. Source: the Ping ID4AI Workforce H2 2026 deck, slide 51 (and 35).';
 
 export const BANNER = {
   mock: `SIMULATED, MOCK mode: tables generated from the lab's own access engine and read-only. Every product claim is a ${CLAIM_LABEL} (release ${RELEASE}). No real platform, chat tool, ticket system, gateway or tenant is touched, and the platforms' access models are the lab's own.`,
@@ -46,7 +46,7 @@ export const FIELD_SOURCES = [
   { field: 'Nightly reconcile at 02:00 (lab clock), finding kinds unrecorded, elevated, missing and reduced, remediation by revoke', source: 'invented', note: 'The deck says "reconciled against the platform nightly to surface access granted outside Privilege". The time, the four finding kinds and the remediation are the lab\'s.' },
   { field: 'Receipt hash chain (sha256 of the previous hash and the receipt body)', source: 'invented', note: 'The deck says "a receipt for every grant". The product\'s receipt format is not public. Each lab receipt hashes its id, kind, time, grant and body together with the hash before it, and a commitment (count and head hash) is kept beside the receipts, so editing any field, reordering, or dropping the newest receipts is detected. The verification is computed, not stored. Without a key or an anchor held elsewhere, anyone who can rewrite both the receipts and the commitment can forge the whole chain.' },
   { field: 'Platform call shapes (a GitHub collaborator PUT, a Snowflake GRANT, a Unity Catalog PATCH and so on) and the platform hosts', source: 'invented', note: 'Illustrations of typical public API shapes on .example hosts. Never sent. Authentication shows the method name only.' },
-  { field: 'Lab clock, the +15 minutes, +1 hour and +1 day buttons, the roster, the three vertical packs', source: 'invented', note: 'The visitor moves a lab clock so expiry can be seen. The people, agents and resources are synthetic.' },
+  { field: 'Lab clock, the +15 minutes, +1 hour and +1 day buttons, the roster, the four vertical packs', source: 'invented', note: 'The visitor moves a lab clock so expiry can be seen. The people, agents and resources are synthetic.' },
   { field: 'EnableSSO, SSOUrl (Salesforce app config), TokenOwner, Error (SCM member), ParentTeamId, NotificationSetting (team)', source: 'swagger', note: 'Present in the console schema (2026-10-31). NOT modelled by the lab: a name proves a field exists, not how it behaves.' },
 ];
 

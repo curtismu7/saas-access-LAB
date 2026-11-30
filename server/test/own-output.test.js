@@ -1,5 +1,5 @@
 // False positives the app itself would produce: everything the lab writes (the state, every hop, the outbox, the receipts, the story, the diagrams, the Mock
-// table) goes through the response mask, and must come out exactly as written. Replays all 6 scripted scenarios in all 3 verticals through the same code the
+// table) goes through the response mask, and must come out exactly as written. Replays all 6 scripted scenarios in all 4 verticals through the same code the
 // API uses (service.runAction) and checks every step's state and hops; then the constants.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ import { MOCK_TABLE } from '../src/mockTable.js';
 
 const same = (a, b, what) => assert.equal(JSON.stringify(a), JSON.stringify(b), what);
 
-test('the response mask changes nothing the lab writes itself: 18 scenario replays, every step, state and hops', () => {
+test('the response mask changes nothing the lab writes itself: 24 scenario replays, every step, state and hops', () => {
   let steps = 0; let hops = 0; let replays = 0;
   for (const [vertical, cast] of Object.entries(VERTICALS)) {
     for (const sc of scenarioList(cast)) {
@@ -27,7 +27,7 @@ test('the response mask changes nothing the lab writes itself: 18 scenario repla
       }
     }
   }
-  assert.equal(replays, 18);
+  assert.equal(replays, 24);
   assert.ok(steps > 60 && hops > 150, `${steps} steps, ${hops} hops`);
 });
 
@@ -39,7 +39,7 @@ test('the response mask changes nothing in the story, the diagrams or the Mock t
   // the Mock answer is {state, scenario, scenarios} (service.mockState): every scenario of every vertical
   let n = 0;
   for (const vertical of Object.keys(VERTICALS)) for (const sc of MOCK_TABLE.verticals[vertical].scenarios) { const m = mockState(MOCK_TABLE, vertical, sc.id); same(maskDeep(m), m, `mock ${vertical}/${sc.id}`); n += 1; }
-  assert.equal(n, 18);
+  assert.equal(n, 24);
 });
 
 test('the two path exceptions are exact: state.holdings.N.key and claims.N.claim at the root only', () => {
