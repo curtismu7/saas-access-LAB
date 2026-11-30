@@ -123,11 +123,10 @@ describe("shell", () => {
   });
 
   it("when /api/info fails but the story loads, the modal names no mode, not MOCK and not a stale saved REAL", async () => {
-    try { window.localStorage.setItem("sal.mode", "live"); } catch { /* ignore */ }
     override = (url) => (/\/api\/info$/.test(url) ? new Response("{}", { status: 500, headers: { "content-type": "application/json" } }) : null);
-    render(<App />);
-    expect(await screen.findByTestId("mode", {}, T)).toBeInTheDocument(); // the page has settled on a (saved) mode and the story has loaded
-    await settled();
+    await live(); // the saved Live choice stands in for the stale mode; the story and the lab load, /api/info does not answer
+    await waitFor(() => expect(seen.filter((x) => /\/api\/info$/.test(x.url)).length).toBeGreaterThan(0), T);
+    await new Promise((r) => setTimeout(r, 500)); // the rejection has been handled; a modal would be open by now
     expect(screen.queryByTestId("mode-modal")).toBeNull();
   });
 
