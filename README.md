@@ -202,4 +202,4 @@ tool no policy grants, so you see the gateway's own refusal shape. The gateway's
 back unaltered (keys scrubbed). Settings keys: `SAL_GW_URL`, `SAL_GW_APPS`,
 `SAL_GW_KEY_<NAME>` (optional `SAL_GW_VERSION`).
 
-**Not wired to the page today.** The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the card never makes this call and the page does not offer it. The served app has no Real run mode, so `POST /api/gateway-check` is gated unconditionally: it answers `409 {error:'mock_mode'}` before any settings read or network access, even if the host of `SAL_GW_URL` is one netguard admits (`server/test/gateway-gate.test.js`).
+**Not wired to the page today.** The gateway-check card reads `info.realAvailable`, which `/api/info` does not return, so the card never makes this call and the page does not offer it. The route still exists: a direct `POST /api/gateway-check` can reach the gateway only if the host of `SAL_GW_URL` equals the one host netguard admits (the AI gateway host from `CENTRAL_AGENT_A2A_URL`); any other host is refused.

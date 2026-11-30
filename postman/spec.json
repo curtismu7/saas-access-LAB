@@ -37,11 +37,11 @@
     },
     {
       "name": "Gateway check (live only)",
-      "description": "The gateway-check endpoint is gated: the served app has no Real run mode, so it always answers 409 mock_mode before any network access — the negative case here.",
+      "description": "The gateway-check endpoint needs live mode with SAL_GW_URL/SAL_GW_APPS/SAL_GW_KEY_* configured; in mock it answers 409 real_not_available — the negative case here.",
       "requests": [
         { "name": "Gateway check in mock (negative, 409)", "method": "POST", "path": "/api/gateway-check",
           "body": { "text": "grant omar.reyes read on payments-api for an incident" },
-          "tests": ["pm.expect(pm.response.code).to.eql(409);", "pm.expect(pm.response.json().error).to.eql('mock_mode');"] }
+          "tests": ["pm.expect(pm.response.code).to.eql(409);", "pm.expect(pm.response.json().error).to.eql('real_not_available');"] }
       ]
     }
   ]
