@@ -27,7 +27,7 @@ function mockGateway(handler) {
   return { seen, restore: () => { globalThis.fetch = real; } };
 }
 
-test('POST /api/privilege-check 503s clearly when Real mode is not configured', async () => {
+test('POST /api/privilege-check 503s clearly when the AI Guard check is not configured', async () => {
   const saved = ENV_KEYS.map((k) => [k, process.env[k]]);
   for (const [k] of saved) delete process.env[k];
   try {
@@ -36,6 +36,8 @@ test('POST /api/privilege-check 503s clearly when Real mode is not configured', 
       assert.equal(res.status, 503);
       const body = await json(res);
       assert.equal(body.error, 'privilege_not_configured');
+      assert.equal(body.message, 'The AI Guard check is not configured: set CENTRAL_AGENT_A2A_URL and CENTRAL_AGENT_A2A_BEARER in the shared settings file.');
+      assert.doesNotMatch(body.message, /Real mode/);
     });
   } finally {
     for (const [k, v] of saved) { if (v !== undefined) process.env[k] = v; }

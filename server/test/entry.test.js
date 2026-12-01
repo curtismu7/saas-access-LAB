@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 // index.js starts the server at import time, so it cannot be imported in a test. Pin its order instead: the shared settings
-// file is read first (it names Real mode's one allowed outbound host), then the network guard is installed with that host on
-// its allowlist, before the doctor runs or any server starts.
-test('the entry reads the settings, then installs the netguard (with the Real-mode allowlist), before any socket', () => {
+// file is read first (it names the AI Guard button's one outbound host, from CENTRAL_AGENT_A2A_URL), then the network guard is
+// installed with that host on its allowlist, before the doctor runs or any server starts.
+test("the entry reads the settings, then installs the netguard (allowing only the AI Guard button's gateway host), before any socket", () => {
   const src = fs.readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
   const settings = src.indexOf('applySharedSettings()');
   const m = /installNetguard\(/.exec(src);

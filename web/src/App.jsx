@@ -87,7 +87,7 @@ export default function App() {
       const liveOk = i.liveEnabled === true;
       if (!liveOk && savedMode() === "live") { try { window.localStorage.setItem(MODE_KEY, "mock"); } catch { /* storage blocked */ } }
       setModeState((m) => m || (liveOk ? savedMode() || i.mode : "mock"));
-    }, () => setModeState((m) => m || savedMode() || "mock"));
+    }, () => setModeState((m) => m || "mock")); // no answer from the server: Mock, never a saved Live (the server would refuse Live anyway)
   }, []);
   useEffect(() => {
     let live = true; // a late story for a vertical the visitor has already left is dropped

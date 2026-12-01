@@ -3,7 +3,7 @@ import { postJson } from "../api";
 import { Json } from "./Bits";
 
 // Live Privilege check: sends one text through the tenant's AI Guard
-// (Real-mode outbound) and shows the gateway's own verdict. The gateway's
+// (the one outbound call this lab makes, to the AI gateway host from the settings) and shows the gateway's own verdict. The gateway's
 // policy decides; this panel never invents an outcome.
 const DEFAULT_TEXT = "The agent requests just-in-time access to fare-payments-api (deployer role) for 60 minutes to fix the failed deploy, reason: hotfix fares-4821.";
 export default function PrivilegeCheck({ text = DEFAULT_TEXT }) {
