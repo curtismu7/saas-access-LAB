@@ -205,11 +205,11 @@ export function createApp({ health = createHealth(), configFile = CONFIG, worksp
 
   // Reset clears this workspace's engines (requests, grants, receipts, platform state, outbox, audit, the clock) and nothing else.
   // Live Privilege check: send one text through the tenant's AI Guard and return the
-  // gateway's own decision. Refused with a clear 503 when Real mode is not configured.
+  // gateway's own decision. Refused with a clear 503 when the AI Guard check is not configured.
   api.post('/privilege-check', workspace, async (req, res, next) => {
     try {
       const cfg = aiGuardConfig();
-      if (!cfg.configured) return res.status(503).json({ error: 'privilege_not_configured', message: 'Real mode is not configured: set CENTRAL_AGENT_A2A_URL and CENTRAL_AGENT_A2A_BEARER in the shared settings file.' });
+      if (!cfg.configured) return res.status(503).json({ error: 'privilege_not_configured', message: 'The AI Guard check is not configured: set CENTRAL_AGENT_A2A_URL and CENTRAL_AGENT_A2A_BEARER in the shared settings file.' });
       const text = typeof req.body?.text === 'string' ? req.body.text : '';
       if (!text.trim()) return res.status(400).json({ error: 'bad_request', message: 'text is required' });
       if (text.length > 4000) return res.status(400).json({ error: 'bad_request', message: 'text over the 4000-character gateway limit' });

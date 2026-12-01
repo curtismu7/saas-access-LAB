@@ -17,6 +17,7 @@ let server; let base; const realFetch = globalThis.fetch; let seen = [];
 let delay = () => 0;
 let override = () => null; // a test may answer a request itself
 let pending = 0;            // requests that have started and not yet answered
+let epoch = 0;              // bumped by beforeEach: a request that started in an earlier test must not decrement a later test's counter
 beforeAll(async () => {
   const health = createHealth({ runChecks: async () => [], intervalMs: 3_600_000 });
   ({ server, url: base } = await startHttpServer({ port: 0, host: "127.0.0.1", app: createApp({ health, configFile: "/nonexistent/customer.config.json", liveEnabled: true }) }));
@@ -24,18 +25,18 @@ beforeAll(async () => {
   globalThis.fetch = async (u, init = {}) => {
     const url = typeof u === "string" && u.startsWith("/") ? `${base}${u}` : u;
     seen.push({ url: String(url), body: typeof init.body === "string" ? init.body : "", ws: init.headers?.["x-workspace"] });
-    pending += 1;
+    const mine = epoch; pending += 1;
     try {
       const own = override(String(url), init); if (own) return own;
       const ms = delay(String(url), init); if (ms) await new Promise((r) => setTimeout(r, ms));
       const r = await realFetch(url, { ...init, headers: { origin: base, ...(init.headers || {}) } });
       await r.clone().text(); // the body has arrived too
       return r;
-    } finally { pending -= 1; }
+    } finally { if (mine === epoch) pending -= 1; }
   };
 });
 afterAll(async () => { globalThis.fetch = realFetch; await new Promise((r) => server.close(r)); });
-beforeEach(() => { cleanup(); setJsonView("form"); forgetWorkspace(); seen = []; delay = () => 0; override = () => null; pending = 0; try { window.localStorage.clear(); window.sessionStorage.clear(); } catch { /* ignore */ } window.location.hash = ""; });
+beforeEach(() => { cleanup(); setJsonView("form"); forgetWorkspace(); seen = []; delay = () => 0; override = () => null; epoch += 1; pending = 0; try { window.localStorage.clear(); window.sessionStorage.clear(); } catch { /* ignore */ } window.location.hash = ""; });
 
 const T = { timeout: 20000 };
 const REFUSED_ID = ["abcdefghijklmnop", "qrstuv12"].join(""); // passes the page's own rule; the server's masker refuses it
@@ -124,10 +125,23 @@ describe("shell", () => {
 
   it("when /api/info fails but the story loads, the modal names no mode, not MOCK and not a stale saved REAL", async () => {
     override = (url) => (/\/api\/info$/.test(url) ? new Response("{}", { status: 500, headers: { "content-type": "application/json" } }) : null);
-    await live(); // the saved Live choice stands in for the stale mode; the story and the lab load, /api/info does not answer
+    try { window.localStorage.setItem("sal.mode", "live"); } catch { /* ignore */ } // the saved Live choice stands in for the stale mode
+    render(<App />); // the story and the lab load, /api/info does not answer
+    await screen.findByTestId("scenarios", {}, T);
     await waitFor(() => expect(seen.filter((x) => /\/api\/info$/.test(x.url)).length).toBeGreaterThan(0), T);
     await new Promise((r) => setTimeout(r, 500)); // the rejection has been handled; a modal would be open by now
     expect(screen.queryByTestId("mode-modal")).toBeNull();
+  });
+
+  it("when /api/info fails, a saved Live choice is not trusted: the page opens in Mock (read-only) and makes no Live call", async () => {
+    override = (url) => (/\/api\/info$/.test(url) ? new Response("{}", { status: 500, headers: { "content-type": "application/json" } }) : null);
+    try { window.localStorage.setItem("sal.mode", "live"); } catch { /* ignore */ }
+    render(<App />);
+    await screen.findByTestId("scenarios", {}, T); // the Mock page (the Live page shows the request form instead)
+    await waitFor(() => expect(screen.getByTestId("mode")).toHaveTextContent("Mock"), T);
+    expect(screen.getByTestId("submit-request")).toBeDisabled(); // Mock is read-only
+    await settled();
+    expect(seen.some((x) => /mode=live/.test(x.url) || x.body.includes('"mode":"live"'))).toBe(false);
   });
 
   it("says it is a Ping release claim, UNVERIFIED on our tenant, on every tab, in presenter mode too (the claim tag carries it now the banner is gone)", async () => {
@@ -264,7 +278,7 @@ describe("Mock mode: six scripted scenarios, read-only", () => {
     await waitFor(() => expect(screen.getAllByTestId("finding-row").length).toBe(2), T);
   });
 
-  it("every write control is off in Mock, and a note says to switch to Live", async () => {
+  it("every write control is off in Mock, and no write request is sent", async () => {
     await mount();
     await waitFor(() => expect(screen.getByTestId("preview-chain")).toBeInTheDocument(), T);
     expect(screen.getByTestId("submit-request")).toBeDisabled();
