@@ -3,6 +3,7 @@
 // Every person, agent, repository, role and host in a pack is synthetic: only .example hosts, no real company, tenant or account.
 import fs from 'node:fs';
 import { scanHosts } from './safety.js';
+import { AIRLINE } from './brand/airlineBrand.js';
 
 const TOKEN = /\{\{(\w+)\}\}/g;
 const MAX_CAST = 40;
@@ -10,7 +11,7 @@ const ID = /^[a-z0-9.-]{1,40}$/;
 
 export const VERTICALS = {
   airlines: {
-    castBrand: 'AirGuard Airlines', castHost: 'airguard', castEngineer: 'alice.chen', castEngineer2: 'bob.reyes', castManager: 'dana.olsen', castOwner: 'priya.nair',
+    castBrand: AIRLINE.name, castHost: AIRLINE.host, castEngineer: 'alice.chen', castEngineer2: 'bob.reyes', castManager: 'dana.olsen', castOwner: 'priya.nair',
     castDataOwner: 'grace.okafor', castSecLead: 'dave.okoro', castSecLead2: 'emma.hartley', castAgent: 'rebooking-specialist', castAgent2: 'passenger-chat-agent',
     castRepo: 'fare-payments-api', castInfraRepo: 'ops-deploy-pipeline', castTeam: 'release-captains', castGroup: 'flight-ops-platform', castProject: 'pss-gateway',
     castPermSet: 'Customer Care Reader', castPermSetGroup: 'Disruption Desk', castRole1: 'RESERVATIONS_RO', castRole2: 'CREW_RW',
