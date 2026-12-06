@@ -32,11 +32,14 @@ test('customer.config.json is git-ignored, and its example only sets the three c
 
 test('no shipped text names a real customer, company or tenant', () => {
   const skip = new Set(['node_modules', 'dist', '.git', 'package-lock.json']);
+  // The copied shared brand package lists the retired airline names on purpose (findRetiredNames); skipped by exact path.
+  const vendored = new Set([path.join(root, 'server/src/brand')]);
   const hits = [];
   const walk = (dir) => {
     for (const name of fs.readdirSync(dir)) {
       if (skip.has(name)) continue;
       const p = path.join(dir, name);
+      if (vendored.has(p)) continue;
       if (fs.statSync(p).isDirectory()) walk(p);
       // leaks.json is the shared masker's corpus: thousands of random token fragments, one of which spells "uhg" by chance
       else if (!['repo.test.mjs', 'airlines.test.js', 'story.test.js', 'content-pack.test.mjs', 'corpus/leaks.json'].some((n) => p.endsWith(n))) {

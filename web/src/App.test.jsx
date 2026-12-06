@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { createApp, startHttpServer } from "../../server/src/app.js";
 import { createHealth } from "../../server/src/health.js";
 import { VERTICALS } from "../../server/src/cast.js";
+import { AIRLINE, findRetiredNames } from "../../server/src/brand/airlineBrand.js";
 import App, { MODE_LINES, TABS } from "./App";
 import { labelOffsets } from "./components/PatternDiagram";
 import { setJsonView } from "./components/JsonPane";
@@ -701,22 +702,23 @@ describe("the other tabs", () => {
     expect(t).toHaveTextContent(/Challenge:.*Technical:.*Business:/);
   });
 
-  it("a fresh page defaults to the airlines pack: AirGuard Airlines in the story, the talk track, and no other pack's brand, repository or engineer", async () => {
+  it("a fresh page defaults to the airlines pack: the shared AIRLINE name in the story, the talk track, no retired airline name, and no other pack's brand, repository or engineer", async () => {
     await mount();
     expect(screen.getByTestId("vertical-select")).toHaveValue("airlines");
     await tab("Talk track");
-    await waitFor(() => expect(wholePageText()).toContain("AirGuard Airlines"), T);
+    await waitFor(() => expect(wholePageText()).toContain(AIRLINE.name), T);
     await settled();
     const text = wholePageText();
+    expect(findRetiredNames(text)).toEqual([]);
     for (const other of ["finance", "health", "retail"]) for (const v of [VERTICALS[other].castBrand, VERTICALS[other].castRepo, VERTICALS[other].castEngineer]) expect(text).not.toContain(v);
   });
 
-  it("the default page's intro names AirGuard Airlines (no tab opened); another pack's intro names its own brand", async () => {
+  it("the default page's intro names the shared AIRLINE name (no tab opened); another pack's intro names its own brand", async () => {
     await mount();
-    await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(/AirGuard Airlines sees this on every platform/), T);
+    await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(`${AIRLINE.name} sees this on every platform`), T);
     await userEvent.selectOptions(screen.getByTestId("vertical-select"), "health");
     await waitFor(() => expect(document.querySelector(".head__intro")).toHaveTextContent(/Contoso Health sees this on every platform/), T);
-    expect(document.querySelector(".head__intro")).not.toHaveTextContent("AirGuard");
+    expect(document.querySelector(".head__intro")).not.toHaveTextContent(AIRLINE.shortName);
   });
 
   it("the vertical switch reloads the cast: names change in the story, the roster and the form", async () => {

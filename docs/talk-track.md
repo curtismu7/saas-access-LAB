@@ -6,7 +6,7 @@
 
 ## Start with the problem
 
-Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. Audit findings on standing access stall the review. (Ping's challenge text, slide 51. AirGuard Airlines sees this on every platform its engineers use.)
+Standing access accumulates: a repository grant for one incident, a warehouse role for one migration, none of it expires, and nobody can say who still holds what. Audit findings on standing access stall the review. (Ping's challenge text, slide 51. PingAir Airlines sees this on every platform its engineers use.)
 
 ## Request: pick a platform, a level and a window
 
